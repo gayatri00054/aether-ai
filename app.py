@@ -40,6 +40,9 @@ st.markdown(
         color: #0f172a !important;
         background-color: #ffffff !important;
     }
+        section[data-testid="stSidebar"] [data-testid="stAlert"] * {
+        color: #000000 !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
