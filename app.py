@@ -7,21 +7,21 @@ from gtts import gTTS
 
 st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
 
-# Sleek Midnight-Royal Dark Theme (High-Contrast Mobile & Desktop)
+# Rich Royal Burgundy Theme + Custom AETHER Logo Banner
 st.markdown(
     """
     <style>
     .stApp {
-        background: linear-gradient(180deg, #0b0d14 0%, #131726 100%);
-        color: #f0f2f8;
+        background: linear-gradient(180deg, #3b0a18 0%, #24050e 100%);
+        color: #fdf6f8;
     }
     section[data-testid="stSidebar"] {
-        background-color: #0e111b;
-        border-right: 1px solid #23283d;
+        background-color: #21040d;
+        border-right: 1px solid #5e1429;
     }
     .stChatMessage {
-        background-color: #161b2c;
-        border: 1px solid #262d47;
+        background-color: #380917;
+        border: 1px solid #69172e;
         border-radius: 14px;
         padding: 12px;
     }
@@ -30,7 +30,7 @@ st.markdown(
     section[data-testid="stSidebar"] h2,
     section[data-testid="stSidebar"] h3,
     section[data-testid="stSidebar"] p {
-        color: #e2e8f0 !important;
+        color: #fceef2 !important;
     }
     section[data-testid="stSidebar"] [data-testid="stAlert"] *,
     section[data-testid="stSidebar"] button *,
@@ -45,7 +45,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("✦ AETHER")
+st.image("aether_logo.png.jpg", use_container_width=True)
+)
+
 st.caption("Universal AI Intelligence • All Exams, Voice Chat, Cute Notes & Image Studio")
 
 # Initialize session states
