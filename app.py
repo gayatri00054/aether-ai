@@ -40,6 +40,16 @@ st.markdown(
     [data-testid="stChatInput"] textarea {
         color: #000000 !important;
     }
+        .stChatMessage p,
+    .stChatMessage li,
+    .stChatMessage span,
+    .stChatMessage strong,
+    .stChatMessage code,
+    .stChatMessage h1,
+    .stChatMessage h2,
+    .stChatMessage h3 {
+        color: #ffffff !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
