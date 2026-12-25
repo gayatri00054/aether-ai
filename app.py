@@ -74,7 +74,10 @@ with st.sidebar:
 
         # Replace this link once you create your Payhip product page!
         st.markdown(
-            "👉 **[Get Unlimited VIP Pass (₹99)](https://payhip.com)**"
+            st.warning(
+    "🔒 You've used all **3 free questions**! Enter a **VIP Access Code** in the left sidebar (or grab an **AETHER VIP Pass for ₹199**) to unlock unlimited exam answers & photo solving."
+)
+
         )
 
     st.divider()
