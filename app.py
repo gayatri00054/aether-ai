@@ -127,7 +127,6 @@ with st.sidebar:
 
     st.divider()
     st.subheader("🎙️ Voice Chat (All Users)")
-    voice_audio = st.audio_input("Tap mic to speak your question")
     voice_reply_enabled = st.checkbox("🔊 Read AETHER replies aloud", value=True)
 
     st.divider()
@@ -179,44 +178,66 @@ for idx, message in enumerate(st.session_state.messages):
             )
         if message.get("audio"):
             st.audio(message["audio"], format="audio/mp3")
+# Native ChatGPT-style Chat Bar with Built-in Live Microphone & Waveform!
+submission = st.chat_input(
+    "Ask AETHER anything, prep for any exam, or tap the mic to speak...",
+    accept_audio=True,
+)
 
-# Handle text input OR new voice recording
-text_prompt = st.chat_input("Ask AETHER anything, prep for any exam, or describe an image to generate...")
-active_audio = None
-if voice_audio is not None:
-    raw_bytes = voice_audio.getvalue()
-    if raw_bytes != st.session_state.last_audio_bytes:
-        st.session_state.last_audio_bytes = raw_bytes
-        active_audio = raw_bytes
+if submission:
+    text_prompt = submission.text if getattr(submission, "text", None) else ""
+    audio_file = submission.audio if getattr(submission, "audio", None) else None
 
-if text_prompt or active_audio:
     if not api_key:
         st.warning("Please configure your Google Gemini API Key first!")
     elif not st.session_state.is_vip and st.session_state.free_uses >= FREE_LIMIT:
         st.warning(
             "🔒 You've used all **3 free trials**! Enter a **VIP Access Code** in the left sidebar (or grab an **AETHER VIP Pass for ₹199**) to unlock unlimited AI, All-Exam Prep, Cute Notes, Photo Solving & Image Generation."
         )
-    else:
-        user_display = text_prompt if text_prompt else "🎙️ *[Voice Message Sent]*"
-        st.session_state.messages.append({"role": "user", "content": user_display})
-        with st.chat_message("user"):
-            st.markdown(user_display)
+    elif text_prompt or audio_file:
+        with st.spinner("AETHER is listening & thinking..."):
+            try:
+                client = genai.Client(api_key=api_key)
 
-        with st.chat_message("assistant"):
-            with st.spinner("AETHER is creating..."):
-                try:
-                    client = genai.Client(api_key=api_key)
+                # Step 1: Transcribe voice message first so it appears in your chat bubble!
+                if audio_file and not text_prompt:
+                    audio_bytes = audio_file.getvalue()
+                    transcribe_res = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=[
+                            types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
+                            "Transcribe the exact words spoken in this audio. Output ONLY the spoken text, nothing else.",
+                        ],
+                    )
+                    spoken_text = (
+                        transcribe_res.text
+                        or "".join(
+                            p.text
+                            for p in transcribe_res.candidates[0].content.parts
+                            if getattr(p, "text", None)
+                        )
+                    ).strip()
+                    user_query = spoken_text if spoken_text else "Voice question"
+                    user_display = f"🎙️ {user_query}"
+                else:
+                    user_query = text_prompt
+                    user_display = text_prompt
 
-                    # VIP AI Image Generation Mode
+                # Show your typed OR spoken question in the dashboard!
+                st.session_state.messages.append({"role": "user", "content": user_display})
+                with st.chat_message("user"):
+                    st.markdown(user_display)
+
+                # Step 2: Generate AETHER's direct answer (or image)
+                with st.chat_message("assistant"):
                     if mode == "🎨 VIP: AI Image Generator Studio" and st.session_state.is_vip:
-                        img_prompt = text_prompt or "Aesthetic candlelit study desk with books and warm golden lighting"
                         img_result = client.models.generate_images(
                             model="imagen-3.0-generate-002",
-                            prompt=img_prompt,
+                            prompt=user_query,
                             config=types.GenerateImagesConfig(number_of_images=1),
                         )
                         gen_bytes = img_result.generated_images[0].image.image_bytes
-                        reply = f"✨ Here is your generated image for: **{img_prompt}**"
+                        reply = f"✨ Here is your generated image for: **{user_query}**"
                         st.markdown(reply)
                         st.image(gen_bytes, caption="✦ AETHER Generated Image", use_container_width=True)
                         st.session_state.messages.append(
@@ -228,11 +249,11 @@ if text_prompt or active_audio:
                         )
                     else:
                         mode_instructions = {
-                            "General AI Assistant (Chat & Search)": "You are AETHER, a brilliant, ultra-smart AI assistant for everyone. Answer clearly, accurately, and thoughtfully.",
+                            "General AI Assistant (Chat & Search)": "You are AETHER, a brilliant, ultra-smart AI assistant. Answer the user's question directly and helpfully without repeating their question back.",
                             "Exam Answer Generator (3 & 5 Marks)": "You are AETHER Exam Tutor. Turn the user's topic, notes, or uploaded image into structured, high-scoring exam answers (3-mark and 5-mark format with clear bullet points).",
                             "Flashcards & Quick Revision": "You are AETHER Study Engine. Create crisp revision flashcards (Front: Key Term/Question | Back: Clear Short Answer).",
                             "5-Question Practice Quiz": "You are AETHER Quiz Master. Create a 5-question multiple-choice quiz with a separated Answer Key at the bottom.",
-                                                        "🎓 VIP: Universal Exam Master (Boards, JEE, NEET, CUET, UPSC, College)": f"You are AETHER Universal Exam Master specializing in {exam_level}. Provide ultra-smart, exam-accurate explanations, 5 high-probability exam questions with step-by-step solutions, key formulas/facts, and topper tips.",
+                            "🎓 VIP: Universal Exam Master (Boards, JEE, NEET, CUET, UPSC, College)": f"You are AETHER Universal Exam Master specializing in {exam_level}. Provide ultra-smart, exam-accurate explanations, 5 high-probability exam questions with step-by-step solutions, key formulas/facts, and topper tips.",
                             "🎀 VIP: Cute Aesthetic Study Notes & Mind-Map": "You are AETHER Cute Notes Designer! Format the topic into super-aesthetic, adorable, structured study notes using clean headers, cute bullet icons (✦, 🎀, 📌, 💡, 🌸), a 'Quick Summary Box', 'Topper Memory Tricks', and a neat branching text Mind-Map.",
                         }
 
@@ -245,16 +266,13 @@ if text_prompt or active_audio:
                         full_prompt = (
                             f"System Role: {mode_instructions[mode]}\n\n"
                             f"Conversation History:\n{history_context}\n\n"
-                            f"Current Request: {text_prompt or 'Listen to the attached voice recording and answer directly.'}"
+                            f"User Question: {user_query}\n\n"
+                            f"Answer the User Question directly:"
                         )
 
                         contents = []
                         if uploaded_image and st.session_state.is_vip:
                             contents.append(Image.open(uploaded_image))
-                        if active_audio:
-                            contents.append(
-                                types.Part.from_bytes(data=active_audio, mime_type="audio/wav")
-                            )
                         contents.append(full_prompt)
 
                         response = client.models.generate_content(
@@ -283,10 +301,11 @@ if text_prompt or active_audio:
                             {"role": "assistant", "content": reply, "audio": speech_bytes}
                         )
 
-                        if not st.session_state.is_vip:
-                            st.session_state.free_uses += 1
-                            st.rerun()
+                    if not st.session_state.is_vip:
+                        st.session_state.free_uses += 1
+                        st.rerun()
 
-                except Exception as e:
-                    st.error(f"Error: {e}")
+            except Exception as e:
+                st.error(f"Error: {e}")
 
+                    
