@@ -46,7 +46,6 @@ st.markdown(
 )
 
 st.image("aether_logo.png.jpg", use_container_width=True)
-)
 
 st.caption("Universal AI Intelligence • All Exams, Voice Chat, Cute Notes & Image Studio")
 
