@@ -4,7 +4,7 @@ from PIL import Image
 
 st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
 
-# Sleek Midnight-Royal Dark Theme
+# Sleek Midnight-Royal Dark Theme (Mobile & Desktop Readable)
 st.markdown(
     """
     <style>
@@ -22,10 +22,21 @@ st.markdown(
         border-radius: 14px;
         padding: 12px;
     }
-    section[data-testid="stSidebar"] label, section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] p { color: #e2e8f0 !important; }
-    section[data-testid="stSidebar"] button *, [data-testid="stFileUploader"] * { color: #0f172a !important; }
-    section[data-testid="stSidebar"] input, section[data-testid="stSidebar"] select { color: #0f172a !important; }
-    [data-testid="stChatInput"] textarea { color: #0f172a !important; }
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p {
+        color: #e2e8f0 !important;
+    }
+    [data-testid="stAlert"] *,
+    section[data-testid="stSidebar"] button *,
+    [data-testid="stFileUploader"] *,
+    section[data-testid="stSidebar"] input,
+    section[data-testid="stSidebar"] select,
+    [data-testid="stChatInput"] textarea {
+        color: #0f172a !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -56,14 +67,13 @@ with st.sidebar:
     st.divider()
     st.subheader("👑 AETHER VIP Pass")
 
-    # Load secret VIP codes from Streamlit Secrets (or fallback list)
-    valid_codes = st.secrets.get("VIP_CODES", ["AETHERVIP2026", "ROYALPASS99"])
+    valid_codes = st.secrets.get("VIP_CODES", ["AETHERVIP2026", "ROYALPASS199"])
 
     if st.session_state.is_vip:
         st.success("👑 VIP Unlimited Access Active!")
     else:
         remaining = max(0, FREE_LIMIT - st.session_state.free_uses)
-        st.info(f"Free Questions Left: **{remaining} / {FREE_LIMIT}**")
+        st.info(f"Free Questions Left: {remaining} / {FREE_LIMIT}")
         vip_input = st.text_input("Have a VIP Code? Enter here:", type="password")
         if st.button("🔓 Unlock Unlimited VIP"):
             if vip_input.strip() in valid_codes:
@@ -72,13 +82,7 @@ with st.sidebar:
             else:
                 st.error("Invalid VIP code. Check your pass and try again!")
 
-        # Replace this link once you create your Payhip product page!
-        st.markdown(
-            st.warning(
-    "🔒 You've used all **3 free questions**! Enter a **VIP Access Code** in the left sidebar (or grab an **AETHER VIP Pass for ₹199**) to unlock unlimited exam answers & photo solving."
-)
-
-        )
+        st.markdown("👉 **[Get Unlimited VIP Pass (₹199)](https://payhip.com)**")
 
     st.divider()
     mode = st.selectbox(
@@ -116,7 +120,7 @@ with st.sidebar:
             mime="text/plain",
         )
 
-    st.caption("Built by Gayatri • AETHER v2.5 VIP")
+    st.caption("Built by Gayatri • AETHER v2.6 VIP")
 
 # Display previous messages
 for message in st.session_state.messages:
@@ -131,7 +135,7 @@ if prompt:
         st.warning("Please configure your Google Gemini API Key first!")
     elif not st.session_state.is_vip and st.session_state.free_uses >= FREE_LIMIT:
         st.warning(
-            "🔒 You've used all **3 free questions**! Enter a **VIP Access Code** in the left sidebar (or grab an **AETHER VIP Pass for ₹99**) to unlock unlimited exam answers & photo solving."
+            "🔒 You've used all **3 free questions**! Enter a **VIP Access Code** in the left sidebar (or grab an **AETHER VIP Pass for ₹199**) to unlock unlimited exam answers & photo solving."
         )
     else:
         st.session_state.messages.append({"role": "user", "content": prompt})
@@ -184,7 +188,6 @@ if prompt:
                         {"role": "assistant", "content": reply}
                     )
 
-                    # Count 1 free question used if not VIP
                     if not st.session_state.is_vip:
                         st.session_state.free_uses += 1
                         st.rerun()
