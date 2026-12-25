@@ -22,11 +22,10 @@ st.markdown(
         border-radius: 14px;
         padding: 12px;
     }
-        section[data-testid="stSidebar"] label, section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] p { color: #e2e8f0 !important; }
+    section[data-testid="stSidebar"] label, section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3, section[data-testid="stSidebar"] p { color: #e2e8f0 !important; }
     section[data-testid="stSidebar"] button *, [data-testid="stFileUploader"] * { color: #0f172a !important; }
     section[data-testid="stSidebar"] input, section[data-testid="stSidebar"] select { color: #0f172a !important; }
     [data-testid="stChatInput"] textarea { color: #0f172a !important; }
-
     </style>
     """,
     unsafe_allow_html=True,
@@ -35,18 +34,50 @@ st.markdown(
 st.title("✦ AETHER")
 st.caption("Universal AI Assistant • Study, Research & Visual Question Solver")
 
-# Initialize chat history
+# Initialize session states
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "free_uses" not in st.session_state:
+    st.session_state.free_uses = 0
+if "is_vip" not in st.session_state:
+    st.session_state.is_vip = False
+
+FREE_LIMIT = 3
 
 with st.sidebar:
     st.header("⚙️ AETHER Control")
+
     if "GEMINI_API_KEY" in st.secrets:
         api_key = st.secrets["GEMINI_API_KEY"]
         st.success("✦ AETHER Cloud Connected")
     else:
         api_key = st.text_input("Google Gemini API Key", type="password")
 
+    st.divider()
+    st.subheader("👑 AETHER VIP Pass")
+
+    # Load secret VIP codes from Streamlit Secrets (or fallback list)
+    valid_codes = st.secrets.get("VIP_CODES", ["AETHERVIP2026", "ROYALPASS99"])
+
+    if st.session_state.is_vip:
+        st.success("👑 VIP Unlimited Access Active!")
+    else:
+        remaining = max(0, FREE_LIMIT - st.session_state.free_uses)
+        st.info(f"Free Questions Left: **{remaining} / {FREE_LIMIT}**")
+        vip_input = st.text_input("Have a VIP Code? Enter here:", type="password")
+        if st.button("🔓 Unlock Unlimited VIP"):
+            if vip_input.strip() in valid_codes:
+                st.session_state.is_vip = True
+                st.rerun()
+            else:
+                st.error("Invalid VIP code. Check your pass and try again!")
+
+        # Replace this link once you create your Payhip product page!
+        st.markdown(
+            "👉 **[Get Unlimited VIP Pass (₹99)](https://payhip.com)**"
+        )
+
+    st.divider()
     mode = st.selectbox(
         "Intelligence Mode",
         [
@@ -82,7 +113,7 @@ with st.sidebar:
             mime="text/plain",
         )
 
-    st.caption("Built by Gayatri • AETHER v2.0")
+    st.caption("Built by Gayatri • AETHER v2.5 VIP")
 
 # Display previous messages
 for message in st.session_state.messages:
@@ -94,14 +125,16 @@ prompt = st.chat_input("Ask AETHER anything, paste notes, or ask about your uplo
 
 if prompt:
     if not api_key:
-        st.warning("Please enter your Google Gemini API Key in the left sidebar first!")
+        st.warning("Please configure your Google Gemini API Key first!")
+    elif not st.session_state.is_vip and st.session_state.free_uses >= FREE_LIMIT:
+        st.warning(
+            "🔒 You've used all **3 free questions**! Enter a **VIP Access Code** in the left sidebar (or grab an **AETHER VIP Pass for ₹99**) to unlock unlimited exam answers & photo solving."
+        )
     else:
-        # Show user message
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        # Build mode instructions
         mode_instructions = {
             "General AI Assistant (Chat & Search)": "You are AETHER, a brilliant, helpful AI assistant for everyone. Answer clearly, accurately, and concisely.",
             "Exam Answer Generator (3 & 5 Marks)": "You are AETHER Exam Tutor. Turn the user's topic, notes, or uploaded question image into structured, high-scoring school exam answers (3-mark and 5-mark format with clear bullet points).",
@@ -114,7 +147,6 @@ if prompt:
                 try:
                     client = genai.Client(api_key=api_key)
 
-                    # Include recent conversation context
                     history_context = "\n".join(
                         [
                             f"{m['role']}: {m['content']}"
@@ -127,7 +159,6 @@ if prompt:
                         f"Current Request: {prompt}"
                     )
 
-                    # Send image + text if a photo is uploaded, otherwise just text
                     if uploaded_image:
                         pil_img = Image.open(uploaded_image)
                         contents = [pil_img, full_prompt]
@@ -149,5 +180,11 @@ if prompt:
                     st.session_state.messages.append(
                         {"role": "assistant", "content": reply}
                     )
+
+                    # Count 1 free question used if not VIP
+                    if not st.session_state.is_vip:
+                        st.session_state.free_uses += 1
+                        st.rerun()
+
                 except Exception as e:
                     st.error(f"Error: {e}")
