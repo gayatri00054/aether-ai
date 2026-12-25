@@ -22,20 +22,23 @@ st.markdown(
         border-radius: 14px;
         padding: 12px;
     }
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] p {
-        color: #e2e8f0 !important;
+    section[data-testid="stSidebar"] * {
+        color: #f8fafc !important;
     }
-    [data-testid="stAlert"] *,
-    section[data-testid="stSidebar"] button *,
-    [data-testid="stFileUploader"] *,
+    section[data-testid="stSidebar"] [data-testid="stAlert"] {
+        background-color: #1a2238 !important;
+        border: 1px solid #3b4973 !important;
+    }
+    section[data-testid="stSidebar"] button,
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+        background-color: #1e2640 !important;
+        border: 1px solid #475685 !important;
+    }
     section[data-testid="stSidebar"] input,
     section[data-testid="stSidebar"] select,
     [data-testid="stChatInput"] textarea {
         color: #0f172a !important;
+        background-color: #ffffff !important;
     }
     </style>
     """,
