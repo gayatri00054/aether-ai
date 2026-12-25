@@ -98,7 +98,8 @@ with st.sidebar:
             else:
                 st.error("Invalid VIP code. Check your pass and try again!")
 
-        st.markdown("👉 **[Get Unlimited VIP Pass (₹199)](https://payhip.com)**")
+        st.markdown("👉 **[Get Unlimited VIP Pass (₹199)](https://docs.google.com/forms/d/e/1FAIpQLSfAnOPXSSc6eYRKSBICKprgJAJCNSUaR9uhVMrUDNB9A5lgMg/viewform?usp=header)**")
+
         st.caption(
             "VIP Unlocks: Unlimited AI • All-Exam Predictor • AI Image Generator • Cute Aesthetic Notes • Photo Solver"
         )
