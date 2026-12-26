@@ -6,8 +6,12 @@ from google import genai
 from google.genai import types
 from PIL import Image
 from gtts import gTTS
+from streamlit_cookies_controller import CookieController
 
 st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
+
+# Persistent Browser Cookie Controller (Remembers trials & VIP even if tab closes!)
+cookies = CookieController()
 
 # Rich Royal Burgundy Theme + Custom Logo + Crisp White Chat Text
 st.markdown(
@@ -68,13 +72,22 @@ st.markdown(
 st.image("aether_logo.png.jpg", use_container_width=True)
 st.caption("Ask • Streak • Photo Solver • Quiz Battle • Flashcards • Planner • Voice Tutor • Cute Notes")
 
-# Initialize Session States & Daily Study Streak
+# Sync persistent browser cookies with session state
+saved_uses = cookies.get("aether_free_uses")
+saved_vip = cookies.get("aether_is_vip")
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "free_uses" not in st.session_state:
-    st.session_state.free_uses = 0
+    st.session_state.free_uses = int(saved_uses) if saved_uses is not None else 0
+elif saved_uses is not None and int(saved_uses) > st.session_state.free_uses:
+    st.session_state.free_uses = int(saved_uses)
+
 if "is_vip" not in st.session_state:
-    st.session_state.is_vip = False
+    st.session_state.is_vip = (saved_vip == "true")
+elif saved_vip == "true":
+    st.session_state.is_vip = True
+
 if "streak_days" not in st.session_state:
     st.session_state.streak_days = 1
 if "last_study_date" not in st.session_state:
@@ -86,7 +99,10 @@ if "quiz_data" not in st.session_state:
 if "flashcards" not in st.session_state:
     st.session_state.flashcards = []
 
-# Update Daily Streak if user returns on a new day
+def record_free_use():
+    st.session_state.free_uses += 1
+    cookies.set("aether_free_uses", str(st.session_state.free_uses), max_age=60 * 60 * 24 * 365)
+
 today_str = str(date.today())
 if st.session_state.last_study_date != today_str:
     st.session_state.streak_days += 1
@@ -104,7 +120,6 @@ with st.sidebar:
     else:
         api_key = st.text_input("Google Gemini API Key", type="password")
 
-    # 2. Study Streak Badge
     st.info(f"🔥 Study Streak: **{st.session_state.streak_days} Day(s)**")
 
     st.divider()
@@ -121,6 +136,7 @@ with st.sidebar:
         if st.button("🔓 Unlock Unlimited VIP"):
             if vip_input.strip() in valid_codes:
                 st.session_state.is_vip = True
+                cookies.set("aether_is_vip", "true", max_age=60 * 60 * 24 * 365)
                 st.rerun()
             else:
                 st.error("Invalid VIP code. Check your pass and try again!")
@@ -131,7 +147,6 @@ with st.sidebar:
         )
 
     st.divider()
-    # All 8 Modes Selector
     base_modes = [
         "1. 💬 Ask AETHER + Voice Tutor (Smart Memory)",
         "4. ⚔️ Interactive Quiz Battle",
@@ -150,7 +165,7 @@ with st.sidebar:
     if not st.session_state.is_vip:
         st.caption("🔒 Unlock VIP to access Photo Solver, Cute Notes, Image Studio & unlimited trials!")
 
-    voice_reply_enabled = st.checkbox("🔊 Read AETHER replies aloud", value=True)
+    voice_reply_enabled = st.checkbox("🔊 Read AETHER replies aloud", value=False)
 
     st.divider()
     st.subheader("📸 Upload Question / Notes Photo")
@@ -186,15 +201,14 @@ with st.sidebar:
         else:
             st.caption("🔒 Unlock VIP to download offline study notes.")
 
-    st.caption("Built by Gayatri • AETHER v4.0 Complete")
+    st.caption("Built by Gayatri • AETHER v4.1 Pro")
 
-# Voice Tutor Memory Banner (Remembers last studied topic!)
 if st.session_state.last_topic and not st.session_state.messages:
     st.info(
         f"🎙️ **Voice Tutor Memory:** Last time we worked on **{st.session_state.last_topic}** — want to continue or start a new chapter?"
     )
 
-# Interactive Feature 4: Quiz Battle Panel (when active)
+# Feature 4: Quiz Battle
 if "Quiz Battle" in mode:
     st.subheader("⚔️ Interactive Quiz Battle")
     col1, col2, col3 = st.columns(3)
@@ -219,17 +233,17 @@ if "Quiz Battle" in mode:
                     quiz_prompt = (
                         f"Create 5 multiple-choice questions for {q_class}, Subject: {q_subject}, Chapter: {q_chapter}. "
                         f"Return ONLY valid JSON as a list of 5 objects, each with exact keys: "
-                        f"'question' (string), 'options' (list of 4 strings), 'answer' (exact string matching one option), 'explanation' (short explanation string). "
+                        f"'question' (string), 'options' (list of 4 strings), 'answer' (exact string matching one option), 'explanation' (detailed explanation string). "
                         f"Do not wrap in markdown backticks."
                     )
                     res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite", contents=quiz_prompt
+                        model="gemini-2.5-flash", contents=quiz_prompt
                     )
                     raw_json = res.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
                     st.session_state.quiz_data = json.loads(raw_json)
                     st.session_state.last_topic = f"{q_subject}: {q_chapter}"
                     if not st.session_state.is_vip:
-                        st.session_state.free_uses += 1
+                        record_free_use()
                 except Exception as e:
                     st.error(f"Could not generate quiz: {e}")
 
@@ -253,11 +267,12 @@ if "Quiz Battle" in mode:
                     score += 1
                     st.success(f"✅ Q{i+1}: Correct! ({item['answer']})")
                 else:
-                    st.error(                        f"❌ Q{i+1}: You picked **{user_answers[i]}** | Correct: **{item['answer']}**\n\n💡 *Why:* {item['explanation']}"
+                    st.error(
+                        f"❌ Q{i+1}: You picked **{user_answers[i]}** | Correct: **{item['answer']}**\n\n💡 *Why:* {item['explanation']}"
                     )
             st.markdown(f"### 🎉 Final Battle Score: **{score} / {len(st.session_state.quiz_data)}**")
 
-# Interactive Feature 5: Notes -> Flip Flashcards Panel (when active)
+# Feature 5: Notes -> Flip Flashcards
 if "Flip Flashcards" in mode:
     st.subheader("🗂️ Notes → Interactive Flip Flashcards")
     notes_input = st.text_area(
@@ -277,8 +292,8 @@ if "Flip Flashcards" in mode:
                 try:
                     client = genai.Client(api_key=api_key)
                     fc_prompt = (
-                        "Turn the provided study notes (text and/or image) into 6 concise revision flashcards. "
-                        "Return ONLY valid JSON as a list of objects with exact keys 'front' (short question or term) and 'back' (crisp short answer). "
+                        "Turn the provided study notes (text and/or image) into 8 thorough revision flashcards. "
+                        "Return ONLY valid JSON as a list of objects with exact keys 'front' (question or term) and 'back' (clear, complete answer). "
                         "Do not wrap in markdown backticks."
                     )
                     contents = []
@@ -286,22 +301,22 @@ if "Flip Flashcards" in mode:
                         contents.append(Image.open(uploaded_image))
                     contents.append(f"{fc_prompt}\n\nNotes:\n{notes_input}")
                     res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite", contents=contents
+                        model="gemini-2.5-flash", contents=contents
                     )
                     raw_fc = res.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
                     st.session_state.flashcards = json.loads(raw_fc)
                     if not st.session_state.is_vip:
-                        st.session_state.free_uses += 1
+                        record_free_use()
                 except Exception as e:
                     st.error(f"Could not create flashcards: {e}")
 
     if st.session_state.flashcards:
-        st.caption("Tap any card below to flip and reveal the short answer:")
+        st.caption("Tap any card below to flip and reveal the answer:")
         for idx, card in enumerate(st.session_state.flashcards):
             with st.expander(f"🃏 Card {idx+1} (Front): {card['front']}"):
                 st.markdown(f"**✅ Answer (Back):** {card['back']}")
 
-# Display Chat History (Messages, Generated Images & Voice Audio)
+# Display Chat History
 for idx, message in enumerate(st.session_state.messages):
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
@@ -317,7 +332,7 @@ for idx, message in enumerate(st.session_state.messages):
         if message.get("audio"):
             st.audio(message["audio"], format="audio/mp3")
 
-# ChatGPT-Style Chat & Voice Input Bar at the Bottom
+# ChatGPT-Style Chat & Voice Input Bar
 submission = st.chat_input(
     "Ask anything, describe your exam plan, type a topic for Cute Notes, or tap the mic...",
     accept_audio=True,
@@ -334,15 +349,14 @@ if submission:
             f"🔒 You've used all **3 free trials**! Enter a **VIP Access Code** in the left sidebar or **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**."
         )
     elif text_prompt or audio_file:
-        with st.spinner("AETHER is thinking..."):
+        with st.spinner("AETHER is crafting a detailed answer..."):
             try:
                 client = genai.Client(api_key=api_key)
 
-                # Transcribe voice message first if spoken
                 if audio_file and not text_prompt:
                     audio_bytes = audio_file.getvalue()
                     transcribe_res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
+                        model="gemini-2.5-flash",
                         contents=[
                             types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
                             "Transcribe the exact words spoken in this audio. Output ONLY the spoken text, nothing else.",
@@ -362,7 +376,6 @@ if submission:
                     user_query = text_prompt
                     user_display = text_prompt
 
-                # Save last studied topic for Voice Tutor memory
                 st.session_state.last_topic = user_query[:60]
 
                 st.session_state.messages.append({"role": "user", "content": user_display})
@@ -370,7 +383,6 @@ if submission:
                     st.markdown(user_display)
 
                 with st.chat_message("assistant"):
-                    # 8b. VIP Image Studio (Diagrams, Posters & Flashcard Visuals)
                     if "Image Studio" in mode and st.session_state.is_vip:
                         img_result = client.models.generate_images(
                             model="imagen-3.0-generate-002",
@@ -390,13 +402,32 @@ if submission:
                         )
                     else:
                         mode_instructions = {
-                            "1. 💬 Ask AETHER + Voice Tutor (Smart Memory)": "You are AETHER, a warm, friendly, super-smart teacher and AI assistant. Answer the student's question directly in simple language without repeating their question back, and end with a gentle encouraging follow-up question.",
-                            "3. 📸 VIP: Photo Question Solver": "You are AETHER Photo Solver. Read the uploaded photo of the textbook, notebook, or exam question carefully and provide a clear, step-by-step solution in simple language.",
-                            "4. ⚔️ Interactive Quiz Battle": "You are AETHER Quiz Tutor. Help the student understand concepts from their quiz clearly.",
-                            "5. 🗂️ Notes → Flip Flashcards": "You are AETHER Revision Tutor. Summarize key points concisely.",
-                            "6. 📅 Day-by-Day Study Planner": "You are AETHER Study Planner. Build a realistic, stress-free, day-by-day study schedule (Day 1, Day 2, Day 3...) tailored to the student's exam countdown, subjects, and daily study hours, including revision and rest buffers.",
-                            "8a. 🎀 VIP: Cute Aesthetic Notes Maker": "You are AETHER Cute Notes Designer! Turn the topic into adorable, super-aesthetic, easy-to-share study notes with pretty headers, cute emojis (🌸, 🎀, ✦, 📌, 💡, ✨), highlighted key definitions, a 'Quick Summary Box', and a clever memory trick.",
-                            "🎓 VIP: All-Exam Master (Boards, JEE, NEET, CUET, UPSC)": "You are AETHER All-Exam Master. Give exam-accurate explanations, 5 high-probability exam questions with step-by-step solutions, key formulas/facts, and topper tips.",
+                            "1. 💬 Ask AETHER + Voice Tutor (Smart Memory)": (
+                                "You are AETHER, a brilliant, thorough, super-smart AI teacher and assistant. "
+                                "Never give tiny one-line answers! Give a comprehensive, well-structured, in-depth response with: "
+                                "1) A clear, detailed explanation, 2) Key points or step-by-step breakdown with bullet points, "
+                                "3) Real-world examples or exam tips, and 4) A quick summary takeaway."
+                            ),
+                            "3. 📸 VIP: Photo Question Solver": (
+                                "You are AETHER Photo Solver. Read the uploaded photo carefully and write a complete, "
+                                "detailed, step-by-step solution showing every formula, intermediate calculation, and final answer clearly."
+                            ),
+                            "4. ⚔️ Interactive Quiz Battle": "You are AETHER Quiz Tutor. Provide a thorough, detailed explanation of the concept.",
+                            "5. 🗂️ Notes → Flip Flashcards": "You are AETHER Revision Tutor. Provide a comprehensive, detailed summary.",
+                            "6. 📅 Day-by-Day Study Planner": (
+                                "You are AETHER Study Planner. Build a complete, detailed, realistic day-by-day study schedule "
+                                "(Day 1, Day 2, Day 3...) tailored to the student's exam countdown, subjects, and daily hours, "
+                                "including specific chapters, revision blocks, and practice tests."
+                            ),
+                            "8a. 🎀 VIP: Cute Aesthetic Notes Maker": (
+                                "You are AETHER Cute Notes Designer! Create comprehensive, long, super-aesthetic, easy-to-read study notes "
+                                "with structured headings, cute emojis (🌸, 🎀, ✦, 📌, 💡, ✨), full definitions, detailed bullet points, "
+                                "a 'Quick Summary Box', 'Important Exam Questions', and a clever memory trick."
+                            ),
+                            "🎓 VIP: All-Exam Master (Boards, JEE, NEET, CUET, UPSC)": (
+                                "You are AETHER All-Exam Master. Give an in-depth, topper-level explanation, key formulas/concepts, "
+                                "5 high-probability exam questions with complete step-by-step solutions, and exam strategy tips."
+                            ),
                         }
 
                         history_context = "\n".join(
@@ -409,7 +440,7 @@ if submission:
                             f"System Role: {mode_instructions[mode]}\n\n"
                             f"Conversation History:\n{history_context}\n\n"
                             f"Student Request: {user_query}\n\n"
-                            f"Respond directly and clearly:"
+                            f"Provide a thorough, detailed, well-structured response:"
                         )
 
                         contents = []
@@ -417,18 +448,21 @@ if submission:
                             contents.append(Image.open(uploaded_image))
                         contents.append(full_prompt)
 
-                        response = client.models.generate_content(
-                            model="gemini-3.5-flash-lite",
+                        stream = client.models.generate_content_stream(
+                            model="gemini-2.5-flash",
                             contents=contents,
-                            config={"max_output_tokens": 2000},
+                            config=types.GenerateContentConfig(
+                                max_output_tokens=4096,
+                                thinking_config=types.ThinkingConfig(thinking_budget=0),
+                            ),
                         )
 
-                        reply = response.text or "".join(
-                            p.text
-                            for p in response.candidates[0].content.parts
-                            if getattr(p, "text", None)
-                        )
-                        st.markdown(reply)
+                        def text_chunks():
+                            for chunk in stream:
+                                if getattr(chunk, "text", None):
+                                    yield chunk.text
+
+                        reply = st.write_stream(text_chunks())
 
                         speech_bytes = None
                         if voice_reply_enabled and reply:
@@ -444,7 +478,7 @@ if submission:
                         )
 
                     if not st.session_state.is_vip:
-                        st.session_state.free_uses += 1
+                        record_free_use()
                         st.rerun()
 
             except Exception as e:

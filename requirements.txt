@@ -2,3 +2,5 @@ streamlit
 google-genai
 pillow
 gTTS
+streamlit-cookies-controller
+moviepy
