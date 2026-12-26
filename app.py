@@ -1,11 +1,14 @@
 import io
 import json
+import tempfile
 from datetime import date
+import numpy as np
 import streamlit as st
 from google import genai
 from google.genai import types
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from gtts import gTTS
+from moviepy import ImageSequenceClip, AudioFileClip
 from streamlit_cookies_controller import CookieController
 
 st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
@@ -70,7 +73,7 @@ st.markdown(
 )
 
 st.image("aether_logo.png.jpg", use_container_width=True)
-st.caption("Ask • Streak • Photo Solver • Quiz Battle • Flashcards • Planner • Voice Tutor • Cute Notes")
+st.caption("Ask • Streak • Photo Solver • Quiz • Flashcards • Planner • Voice • Cute Notes • Song & Story Studio")
 
 # Sync persistent browser cookies with session state
 saved_uses = cookies.get("aether_free_uses")
@@ -143,7 +146,7 @@ with st.sidebar:
 
         st.markdown(f"👉 **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**")
         st.caption(
-            "VIP Unlocks: Unlimited AI • Photo Solver • Interactive Quiz Battle • Flip Flashcards • Study Planner • Cute Notes & Image Studio"
+            "VIP Unlocks: Unlimited AI • Photo Solver • Genre Study Song Studio • Character Story Video • Cute Notes & Image Studio"
         )
 
     st.divider()
@@ -157,13 +160,15 @@ with st.sidebar:
         "3. 📸 VIP: Photo Question Solver",
         "8a. 🎀 VIP: Cute Aesthetic Notes Maker",
         "8b. 🎨 VIP: AI Image Studio (Diagrams & Posters)",
+        "9. 🎵 VIP: Study Notes → Genre Song Studio",
+        "10. 🎬 VIP: Notes → Character Story Video",
         "🎓 VIP: All-Exam Master (Boards, JEE, NEET, CUET, UPSC)",
     ]
     available_modes = base_modes + vip_modes if st.session_state.is_vip else base_modes
     mode = st.selectbox("Choose Feature / Mode", available_modes)
 
     if not st.session_state.is_vip:
-        st.caption("🔒 Unlock VIP to access Photo Solver, Cute Notes, Image Studio & unlimited trials!")
+        st.caption("🔒 Unlock VIP for Photo Solver, Genre Study Songs, Character Story Videos, Cute Notes & Image Studio!")
 
     voice_reply_enabled = st.checkbox("🔊 Read AETHER replies aloud", value=False)
 
@@ -201,7 +206,7 @@ with st.sidebar:
         else:
             st.caption("🔒 Unlock VIP to download offline study notes.")
 
-    st.caption("Built by Gayatri • AETHER v4.1 Pro")
+    st.caption("Built by Gayatri • AETHER v4.2 Complete")
 
 if st.session_state.last_topic and not st.session_state.messages:
     st.info(
@@ -303,7 +308,8 @@ if "Flip Flashcards" in mode:
                     res = client.models.generate_content(
                         model="gemini-2.5-flash", contents=contents
                     )
-                    raw_fc = res.text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                    fence = chr(96) * 3
+                    raw_fc = res.text.strip().removeprefix(fence + "json").removeprefix(fence).removesuffix(fence).strip()
                     st.session_state.flashcards = json.loads(raw_fc)
                     if not st.session_state.is_vip:
                         record_free_use()
@@ -315,6 +321,178 @@ if "Flip Flashcards" in mode:
         for idx, card in enumerate(st.session_state.flashcards):
             with st.expander(f"🃏 Card {idx+1} (Front): {card['front']}"):
                 st.markdown(f"**✅ Answer (Back):** {card['back']}")
+
+# VIP Feature 9: Study Notes -> Genre Song Studio
+if "Genre Song Studio" in mode and st.session_state.is_vip:
+    st.subheader("🎵 VIP: Study Notes → Catchy Memorization Song")
+    song_genre = st.selectbox(
+        "Choose Music Genre & Vibe:",
+        [
+            "🎧 Lo-Fi Chill Study Beat",
+            "🎤 Catchy Pop Anthem",
+            "🎸 Acoustic Guitar Ballad",
+            "⚡ Fast Rhythm Rap Mnemonic",
+            "✨ Dreamy Cinematic Melody",
+        ],
+    )
+    song_notes = st.text_area(
+        "Paste your school notes or topic to turn into a song:",
+        height=120,
+        placeholder="e.g., Parts of a cell, Newton's 3 laws, Mughal Empire dates, or Chemical Reactions...",
+    )
+    if st.button("🎶 Compose & Sing Study Song"):
+        if not api_key:
+            st.warning("Please configure your Google Gemini API Key first!")
+        elif not song_notes.strip():
+            st.warning("Paste your notes or enter a topic first!")
+        else:
+            with st.spinner(f"Composing your {song_genre} study track..."):
+                try:
+                    client = genai.Client(api_key=api_key)
+                    lyric_prompt = (
+                        f"Turn these study notes into an unforgettable, catchy, rhyming study song in the style of '{song_genre}'. "
+                        f"Include [Verse 1], [Catchy Chorus], [Verse 2], and [Outro] packed with accurate facts, formulas, and memory hooks so a student can memorize everything easily.\n\n"
+                        f"Study Notes:\n{song_notes}"
+                    )
+                    res = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=lyric_prompt,
+                        config=types.GenerateContentConfig(
+                            thinking_config=types.ThinkingConfig(thinking_budget=0)
+                        ),
+                    )
+                    lyrics_text = res.text.strip()
+                    st.markdown("### 🎼 Your Custom Study Lyrics")
+                    st.markdown(lyrics_text)
+
+                    clean_lyrics = (
+                        lyrics_text.replace("[Verse 1]", "")
+                        .replace("[Catchy Chorus]", "")
+                        .replace("[Verse 2]", "")
+                        .replace("[Outro]", "")
+                        .replace("*", "")
+                        .replace("#", "")[:1400]
+                    )
+                    tts = gTTS(text=clean_lyrics, lang="en", tld="co.uk", slow=False)
+                    vocal_buf = io.BytesIO()
+                    tts.write_to_fp(vocal_buf)
+                    vocal_bytes = vocal_buf.getvalue()
+
+                    st.markdown("### 🎧 Listen & Memorize")
+                    st.audio(vocal_bytes, format="audio/mp3")
+                    st.download_button(
+                        "⬇️ Download Study Song (.mp3)",
+                        data=vocal_bytes,
+                        file_name="AETHER_Study_Song.mp3",
+                        mime="audio/mp3",
+                    )
+                except Exception as e:
+                    st.error(f"Song generation error: {e}")
+
+# VIP Feature 10: Study Notes -> Animated Character Story Video
+if "Character Story Video" in mode and st.session_state.is_vip:
+    st.subheader("🎬 VIP: Study Notes → Character Story Video")
+    story_notes = st.text_area(
+        "Paste your notes or chapter concept to turn into an animated character story:",
+        height=120,
+        placeholder="e.g., How blood circulates through the heart, Photosynthesis story, or French Revolution...",
+    )
+    if st.button("🎥 Generate Character Story Video"):
+        if not api_key:
+            st.warning("Please configure your Google Gemini API Key first!")
+        elif not story_notes.strip():
+            st.warning("Paste your notes or topic first!")
+        else:
+            with st.spinner("Creating characters, 4 illustrated scenes & story voiceover (~25 seconds)..."):
+                try:
+                    client = genai.Client(api_key=api_key)
+                    story_prompt = (
+                        "Turn these study notes into a memorable 4-scene educational story featuring cute, relatable characters "
+                        "(e.g., Captain Photon, Professor Atom, or Ella the Explorer) so a student remembers every concept effortlessly. "
+                        "Return ONLY valid JSON as a list of 4 objects, each with exact keys: "
+                        "'caption' (1-2 sentence narration for this scene), 'image_prompt' (vivid cute storybook illustration prompt with the characters, no text in image). "
+                        "Do not wrap in markdown backticks.\n\n"
+                        f"Study Notes:\n{story_notes}"
+                    )
+                    story_res = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=story_prompt,
+                        config=types.GenerateContentConfig(
+                            thinking_config=types.ThinkingConfig(thinking_budget=0)
+                        ),
+                    )
+                    fence = chr(96) * 3
+                    raw_story = (
+                        story_res.text.strip()
+                        .removeprefix(fence + "json")
+                        .removeprefix(fence)
+                        .removesuffix(fence)
+                        .strip()
+                    )
+                    scenes_data = json.loads(raw_story)[:4]
+
+                    full_narration = " ".join([s["caption"] for s in scenes_data])
+                    with tempfile.TemporaryDirectory() as tmpdir:
+                        audio_path = f"{tmpdir}/story_voice.mp3"
+                        gTTS(text=full_narration, lang="en").save(audio_path)
+                        voice_clip = AudioFileClip(audio_path)
+                        scene_dur = max(3.5, voice_clip.duration / len(scenes_data))
+
+                        video_frames = []
+                        fps = 12
+                        for sc in scenes_data:
+                            img_res = client.models.generate_images(
+                                model="imagen-3.0-generate-002",
+                                prompt=f"Cute, colorful storybook character illustration, warm lighting, high detail: {sc['image_prompt']}",
+                                config=types.GenerateImagesConfig(number_of_images=1),
+                            )
+                            pil_img = Image.open(
+                                io.BytesIO(img_res.generated_images[0].image.image_bytes)
+                            ).convert("RGB").resize((720, 720))
+
+                            canvas = Image.new("RGB", (720, 960), (43, 7, 18))
+                            canvas.paste(pil_img, (0, 0))
+                            draw = ImageDraw.Draw(canvas)
+                            draw.rectangle([0, 720, 720, 960], fill=(33, 5, 13))
+                            draw.line([(0, 720), (720, 720)], fill=(245, 214, 150), width=4)
+
+                            words = sc["caption"].split()
+                            lines, curr = [], ""
+                            for w in words:
+                                if len(curr + " " + w) <= 44:
+                                    curr = (curr + " " + w).strip()
+                                else:
+                                    lines.append(curr)
+                                    curr = w
+                            if curr:
+                                lines.append(curr)
+
+                            font_sub = ImageFont.load_default()
+                            for l_i, line_txt in enumerate(lines[:5]):
+                                draw.text((32, 745 + l_i * 34), line_txt, fill=(255, 255, 255), font=font_sub)
+
+                            arr = np.array(canvas)
+                            for _ in range(int(scene_dur * fps)):
+                                video_frames.append(arr)
+
+                        out_mp4 = f"{tmpdir}/AETHER_Story_Video.mp4"
+                        clip = ImageSequenceClip(video_frames, fps=fps).with_audio(voice_clip)
+                        clip.write_videofile(out_mp4, codec="libx264", audio_codec="aac", logger=None)
+                        voice_clip.close()
+
+                        with open(out_mp4, "rb") as vf:
+                            video_bytes = vf.read()
+
+                    st.success("🎉 Your Animated Character Story Video is ready!")
+                    st.video(video_bytes)
+                    st.download_button(
+                        "⬇️ Download Character Story Video (.mp4)",
+                        data=video_bytes,
+                        file_name="AETHER_Character_Story.mp4",
+                        mime="video/mp4",
+                    )
+                except Exception as e:
+                    st.error(f"Story video error: {e}")
 
 # Display Chat History
 for idx, message in enumerate(st.session_state.messages):
@@ -424,6 +602,8 @@ if submission:
                                 "with structured headings, cute emojis (🌸, 🎀, ✦, 📌, 💡, ✨), full definitions, detailed bullet points, "
                                 "a 'Quick Summary Box', 'Important Exam Questions', and a clever memory trick."
                             ),
+                            "9. 🎵 VIP: Study Notes → Genre Song Studio": "You are AETHER Songwriter. Write catchy study lyrics.",
+                            "10. 🎬 VIP: Notes → Character Story Video": "You are AETHER Storyteller. Explain the concept as an engaging character story.",
                             "🎓 VIP: All-Exam Master (Boards, JEE, NEET, CUET, UPSC)": (
                                 "You are AETHER All-Exam Master. Give an in-depth, topper-level explanation, key formulas/concepts, "
                                 "5 high-probability exam questions with complete step-by-step solutions, and exam strategy tips."
