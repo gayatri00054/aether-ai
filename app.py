@@ -57,7 +57,8 @@ st.markdown(
     .stSelectbox label {
         color: #ffffff !important;
     }
-    [data-testid="stAlert"] *,
+        [data-testid="stAlert"] *,
+    div[role="alert"] *,
     button *,
     [data-testid="stFileUploader"] *,
     input,
@@ -66,7 +67,7 @@ st.markdown(
     [data-baseweb="select"] * {
         color: #000000 !important;
     }
-    div[data-testid="stExpander"] {
+    [data-testid="stFileUploader"] {
         background-color: #450c1d;
         border: 1px solid #7d1d38;
         border-radius: 12px;
