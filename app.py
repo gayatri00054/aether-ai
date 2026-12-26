@@ -51,12 +51,19 @@ st.markdown(
     section[data-testid="stSidebar"] p {
         color: #fceef2 !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stAlert"] *,
-    section[data-testid="stSidebar"] button *,
+        [data-testid="stWidgetLabel"] *,
+    .stTextArea label,
+    .stTextInput label,
+    .stSelectbox label {
+        color: #ffffff !important;
+    }
+    [data-testid="stAlert"] *,
+    button *,
     [data-testid="stFileUploader"] *,
-    section[data-testid="stSidebar"] input,
-    section[data-testid="stSidebar"] select,
-    [data-testid="stChatInput"] textarea {
+    input,
+    textarea,
+    select,
+    [data-baseweb="select"] * {
         color: #000000 !important;
     }
     div[data-testid="stExpander"] {
