@@ -93,7 +93,7 @@ if st.session_state.last_study_date != today_str:
     st.session_state.last_study_date = today_str
 
 FREE_LIMIT = 3
-UPI_FORM_URL = "https://google.com"
+UPI_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfAnOPXSSc6eYRKSBICKprgJAJCNSUaR9uhVMrUDNB9A5lgMg/viewform?usp=header"
 
 with st.sidebar:
     st.header("⚙️ AETHER Control")
