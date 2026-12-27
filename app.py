@@ -72,8 +72,12 @@ st.markdown(
         border: 1px solid #7d1d38;
         border-radius: 12px;
     }
-    div[data-testid="stExpander"] * {
-        color: #ffffff !important;
+    section[data-testid="stSidebar"] [data-testid="stAlert"] *,
+section[data-testid="stSidebar"] div[role="alert"] *,
+div[role="alert"] p,
+div[role="alert"] strong {
+    color: #000000 !important;
+}
     }
     </style>
     """,
