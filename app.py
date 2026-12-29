@@ -242,7 +242,7 @@ if "Quiz Battle" in mode:
                         f"Do not wrap in markdown backticks."
                     )
                     res = client.models.generate_content(
-                        model="gemini-2.5-flash", contents=quiz_prompt
+                        model="gemini-3.5-flash-lite", contents=quiz_prompt
                     )
                     fence = chr(96) * 3
                     raw_json = res.text.strip().removeprefix(fence + "json").removeprefix(fence).removesuffix(fence).strip()
@@ -307,7 +307,7 @@ if "Flip Flashcards" in mode:
                         contents.append(Image.open(uploaded_image))
                     contents.append(f"{fc_prompt}\n\nNotes:\n{notes_input}")
                     res = client.models.generate_content(
-                        model="gemini-2.5-flash", contents=contents
+                        model="gemini-3.5-flash-lite", contents=contents
                     )
                     fence = chr(96) * 3
                     raw_fc = res.text.strip().removeprefix(fence + "json").removeprefix(fence).removesuffix(fence).strip()
@@ -356,7 +356,7 @@ if "Genre Song Studio" in mode and st.session_state.is_vip:
                         f"Study Notes:\n{song_notes}"
                     )
                     res = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                        model="gemini-3.5-flash-lite",
                         contents=lyric_prompt,
                         config=types.GenerateContentConfig(
                             thinking_config=types.ThinkingConfig(thinking_budget=0)
@@ -416,7 +416,7 @@ if "Character Story Video" in mode and st.session_state.is_vip:
                         f"Study Notes:\n{story_notes}"
                     )
                     story_res = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                        model="gemini-3.5-flash-lite",
                         contents=story_prompt,
                         config=types.GenerateContentConfig(
                             thinking_config=types.ThinkingConfig(thinking_budget=0)
@@ -538,7 +538,7 @@ if submission:
                 if audio_file and not text_prompt:
                     audio_bytes = audio_file.getvalue()
                     transcribe_res = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                        model="gemini-3.5-flash-lite",
                         contents=[
                             types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
                             "Transcribe the exact words spoken in this audio. Output ONLY the spoken text, nothing else.",
@@ -633,7 +633,7 @@ if submission:
                         contents.append(full_prompt)
 
                         stream = client.models.generate_content_stream(
-                            model="gemini-2.5-flash",
+                            model="gemini-3.5-flash-lite",
                             contents=contents,
                             config=types.GenerateContentConfig(
                                 max_output_tokens=4096,
