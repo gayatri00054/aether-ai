@@ -80,7 +80,44 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.image("aether_logo.png.jpg", use_container_width=True)
+st.image("aether_logo.png.jpg", use_container_width=True)  
+# --- STUDENT WELCOME & LOGIN GATE ---
+saved_user_name = cookies.get("aether_user_name")
+saved_user_email = cookies.get("aether_user_email")
+
+if "user_name" not in st.session_state:
+    st.session_state.user_name = saved_user_name if saved_user_name else ""
+if "user_email" not in st.session_state:
+    st.session_state.user_email = saved_user_email if saved_user_email else ""
+
+if not st.session_state.user_name:
+    st.markdown("### ✦ Sign In to Your AI Study Studio")
+    with st.form("aether_login_form"):
+        login_name = st.text_input("Your Name *", placeholder="e.g., Gayatri")
+        login_email = st.text_input("Email Address *", placeholder="e.g., student@gmail.com")
+        login_grade = st.selectbox(
+            "Class / Target Exam",
+            ["Class 8", "Class 9", "Class 10", "Class 11", "Class 12", "JEE / NEET / CUET", "College / UPSC"],
+        )
+        login_vip = st.text_input("VIP Access Code (Optional)", type="password", placeholder="Leave blank for 3 Free Trials")
+        enter_btn = st.form_submit_button("🚀 Enter AETHER AI")
+
+    if enter_btn:
+        if not login_name.strip() or "@" not in login_email:
+            st.error("Please enter your Name and a valid Email Address to continue!")
+        else:
+            st.session_state.user_name = login_name.strip()
+            st.session_state.user_email = login_email.strip()
+            st.session_state.last_topic = f"{login_grade} Studies"
+            cookies.set("aether_user_name", st.session_state.user_name, max_age=60 * 60 * 24 * 365)
+            cookies.set("aether_user_email", st.session_state.user_email, max_age=60 * 60 * 24 * 365)
+            valid_codes = st.secrets.get("VIP_CODES", ["AETHERVIP2026", "ROYALPASS199", "FOUNDERGAYATRI"])
+            if login_vip.strip() in valid_codes:
+                st.session_state.is_vip = True
+                cookies.set("aether_is_vip", "true", max_age=60 * 60 * 24 * 365)
+            st.rerun()
+    st.stop()
+
 st.caption("Ask • Streak • Photo Solver • Quiz • Flashcards • Planner • Voice • Cute Notes • Song & Story Studio")
 
 saved_uses = cookies.get("aether_free_uses")
