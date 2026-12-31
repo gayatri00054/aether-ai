@@ -16,11 +16,51 @@ st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
 cookies = CookieController()
 
 THEMES = {
-    "🍷 Velvet Burgundy (Dark)": {"bg": "linear-gradient(180deg, #3b0a18 0%, #24050e 100%)", "card": "#21040d", "chat": "#380917", "border": "#69172e", "text": "#fdf6f8", "accent": "#f5d696"},
-    "🌌 Midnight Obsidian (Dark)": {"bg": "linear-gradient(180deg, #0d1117 0%, #161b22 100%)", "card": "#161b22", "chat": "#1f242c", "border": "#30363d", "text": "#e6edf3", "accent": "#79c0ff"},
-    "🌸 Sakura Milk (Pastel)": {"bg": "linear-gradient(180deg, #fff5f7 0%, #ffe3ec 100%)", "card": "#ffe3ec", "chat": "#ffffff", "border": "#f8bbd0", "text": "#4a1c2f", "accent": "#d63384"},
-    "🪻 Lavender Cloud (Pastel)": {"bg": "linear-gradient(180deg, #f6f3ff 0%, #ebe4ff 100%)", "card": "#ebe4ff", "chat": "#ffffff", "border": "#d0bfff", "text": "#2e1f5e", "accent": "#7950f2"},
-    "🍵 Matcha Cream (Pastel)": {"bg": "linear-gradient(180deg, #f4faf5 0%, #e1f3e4 100%)", "card": "#e1f3e4", "chat": "#ffffff", "border": "#b7e4c7", "text": "#1b4332", "accent": "#2d6a4f"},
+    "🍷 Velvet Burgundy (Dark)": {
+        "bg": "linear-gradient(180deg, #3b0a18 0%, #24050e 100%)",
+        "card": "#21040d",
+        "chat": "#380917",
+        "border": "#69172e",
+        "text": "#fdf6f8",
+        "accent": "#f5d696",
+        "logo_stroke": "#e2e8f0",
+    },
+    "🧈 Butter Yellow (Pastel)": {
+        "bg": "linear-gradient(180deg, #fffdf0 0%, #fef5c8 100%)",
+        "card": "#fef3bd",
+        "chat": "#ffffff",
+        "border": "#f3d879",
+        "text": "#4a3b0c",
+        "accent": "#d99b00",
+        "logo_stroke": "#d99b00",
+    },
+    "🌸 Sakura Milk (Pastel)": {
+        "bg": "linear-gradient(180deg, #fff5f7 0%, #ffe3ec 100%)",
+        "card": "#ffe3ec",
+        "chat": "#ffffff",
+        "border": "#f8bbd0",
+        "text": "#4a1c2f",
+        "accent": "#d63384",
+        "logo_stroke": "#d63384",
+    },
+    "🪻 Lavender Cloud (Pastel)": {
+        "bg": "linear-gradient(180deg, #f6f3ff 0%, #ebe4ff 100%)",
+        "card": "#ebe4ff",
+        "chat": "#ffffff",
+        "border": "#d0bfff",
+        "text": "#2e1f5e",
+        "accent": "#7950f2",
+        "logo_stroke": "#7950f2",
+    },
+    "🍵 Matcha Cream (Pastel)": {
+        "bg": "linear-gradient(180deg, #f4faf5 0%, #e1f3e4 100%)",
+        "card": "#e1f3e4",
+        "chat": "#ffffff",
+        "border": "#b7e4c7",
+        "text": "#1b4332",
+        "accent": "#2d6a4f",
+        "logo_stroke": "#2d6a4f",
+    },
 }
 
 selected_theme = st.sidebar.selectbox("🎨 Studio Theme Palette", list(THEMES.keys()))
@@ -32,15 +72,36 @@ st.markdown(f"""
     section[data-testid="stSidebar"] {{ background-color: {t['card']}; border-right: 1px solid {t['border']}; }}
     .stChatMessage {{ background-color: {t['chat']}; border: 1px solid {t['border']}; border-radius: 14px; padding: 12px; }}
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage strong, .stChatMessage code, .stChatMessage h1, .stChatMessage h2, h1, h2, h3, label, p, span {{ color: {t['text']} !important; }}
-    input, textarea, select, [data-baseweb="select"] * {{ color: #000000 !important; }}
-    .stButton > button {{
+    div[role="alert"], div[role="alert"] p, div[role="alert"] span, div[role="alert"] strong, div[role="alert"] * {{
+        color: #111111 !important;
+    }}
+    input, textarea, select, [data-baseweb="select"] * {{
+        color: #000000 !important;
+    }}
+    .stButton > button, .stButton > button * {{
         background-color: {t['accent']} !important;
-        color: {t['card']} !important;
+        color: #111111 !important;
         border-radius: 12px;
         font-weight: bold;
     }}
 </style>
 """, unsafe_allow_html=True)
+
+st.markdown(f"""
+<div style="display:flex; align-items:center; justify-content:center; gap:18px; padding:24px 16px; margin-bottom:12px; border-radius:18px; background:{t['card']}; border:1px solid {t['border']};">
+    <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://w3.org">
+        <ellipse cx="50" cy="50" rx="42" ry="18" transform="rotate(-45 50 50)" stroke="{t['logo_stroke']}" stroke-width="5"/>
+        <ellipse cx="50" cy="50" rx="42" ry="18" transform="rotate(45 50 50)" stroke="{t['logo_stroke']}" stroke-width="5"/>
+        <circle cx="50" cy="50" r="5" fill="{t['accent']}"/>
+    </svg>
+    <span style="font-family:'Georgia', serif; font-style:italic; font-size:46px; font-weight:bold; letter-spacing:4px; color:{t['text']};">
+        AETHER
+    </span>
+</div>
+""", unsafe_allow_html=True)
+
+
+
 
 
 st.image("aether_logo.png.jpg", use_container_width=True)  
