@@ -58,6 +58,10 @@ st.markdown(f"""
         border-radius: 14px;
         font-weight: 700;
     }}
+        .light-card, .light-card *, .star-hero-box *, .kawaii-tape-pill *, .washi-card *, .week-strip-card * {{
+        color: #2b2124 !important;
+    }}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -79,7 +83,7 @@ st.markdown(f"""
 saved_user_name = cookies.get("aether_user_name")
 saved_user_email = cookies.get("aether_user_email")
 
-if "user_name" not in st.session_state:
+if not st.session_state.get("user_name"):
     st.session_state.user_name = saved_user_name if saved_user_name else ""
 if "user_email" not in st.session_state:
     st.session_state.user_email = saved_user_email if saved_user_email else ""
@@ -227,9 +231,13 @@ with st.sidebar:
     menu_items = [
         ("🏠 Home", t["c1"]),
         ("✦ AI Studio", t["c2"]),
-       ("🌍 AETHER World", t["c3"]),
-        ("⚙️ Settings", t["c4"]),
+        ("📓 Notes", t["c3"]),
+        ("📔 Diary", t["c4"]),
+        ("🎀 Stickers", t["c1"]),
+        ("🌍 AETHER World", t["c2"]),
+        ("⚙️ Settings", t["c3"]),
     ]
+
 
     for label, tape_color in menu_items:
         is_active = (st.session_state.nav_page == label)
@@ -326,7 +334,7 @@ if nav_page == "⚙️ Settings":
             ])
             border_style = f"2.5px solid {pal['c3']}" if st.session_state.selected_theme == theme_name else "1.5px solid #e5e5e5"
             st.markdown(
-                f'<div style="background:#ffffff; border-radius:16px; padding:14px; margin-bottom:8px; border:{border_style};">'
+                f'<div class="light-card" style="background:#ffffff; border-radius:16px; padding:14px; margin-bottom:8px; border:{border_style};">'
                 f'<div style="font-weight:700; font-size:14px; color:#222222 !important; margin-bottom:8px;">{theme_name}</div>'
                 f'<div style="display:flex; gap:6px;">{swatches}</div>'
                 f'</div>',
@@ -335,63 +343,287 @@ if nav_page == "⚙️ Settings":
             if st.button(f"Apply {theme_name}", key=f"theme_btn_{idx}", use_container_width=True):
                 st.session_state.selected_theme = theme_name
                 st.rerun()
+    st.divider()
+    st.markdown("### 🚪 Account Session")
+    if st.button("Log Out of This Device", use_container_width=True):
+        cookies.remove("aether_user_name")
+        cookies.remove("aether_user_email")
+        st.session_state.user_name = ""
+        st.session_state.user_email = ""
+        st.rerun()
+
     st.stop()
 
+import streamlit.components.v1 as components
+
 # =========================================================
-# PAGE 2: AETHER WORLD (CHARACTERS, PLACES & PIANO MUSIC)
+# STICKER VAULT & STATE INITIALIZATION
 # =========================================================
-elif nav_page == "🌍 AETHER World":
-    st.markdown("## 🌍 AETHER World — Peaceful Study Sanctuary")
+ALL_STICKERS = [
+    {"id": "s1", "cat": "🐰 Cozy Bunnies", "emoji": "🐰🥕", "label": "Carrot Bunny", "req_streak": 1},
+    {"id": "s2", "cat": "🐰 Cozy Bunnies", "emoji": "🐰💤", "label": "Sleepy Cloud Bunny", "req_streak": 1},
+    {"id": "s3", "cat": "🐶 Cloud Puppies", "emoji": "🐶💖", "label": "Heart Hug Puppy", "req_streak": 1},
+    {"id": "s4", "cat": "🎀 Sweet Ribbons", "emoji": "🎀🍓", "label": "Strawberry Ribbon", "req_streak": 1},
+    {"id": "s5", "cat": "🎓 Chibi Scholars", "emoji": "👧⭐", "label": "Starry Eyes Scholar", "req_streak": 1},
+    {"id": "s6", "cat": "🐰 Cozy Bunnies", "emoji": "🐰🧋", "label": "Boba Tea Bunny", "req_streak": 2},
+    {"id": "s7", "cat": "🐶 Cloud Puppies", "emoji": "🐶☁️", "label": "Flying Cloud Puppy", "req_streak": 2},
+    {"id": "s8", "cat": "🖤 Pastel Goth", "emoji": "🐱💜", "label": "Lilac Skull Kitty", "req_streak": 3},
+    {"id": "s9", "cat": "🎀 Sweet Ribbons", "emoji": "💌🌸", "label": "Love Letter Envelope", "req_streak": 3},
+    {"id": "s10", "cat": "🎓 Chibi Scholars", "emoji": "😎✨", "label": "Cool Shades Scholar", "req_streak": 4},
+    {"id": "s11", "cat": "🖤 Pastel Goth", "emoji": "🍒🎀", "label": "Ribbon Cherries", "req_streak": 5},
+    {"id": "s12", "cat": "🐶 Cloud Puppies", "emoji": "🐶🎈", "label": "Pastel Balloon Puppy", "req_streak": 6},
+]
 
-    w1, w2 = st.columns(2)
-    with w1:
-        comp_choice = st.selectbox(
-            "🐾 Choose Your Study Companion",
-            ["🐶 Starry Puppy", "🐱 Sakura Kitten", "🐰 Cloud Bunny", "🦊 Matcha Fox", "🐻 Honey Bear"]
-        )
-        st.session_state.companion_type = comp_choice
-    with w2:
-        comp_name = st.text_input("🎀 Name Your Companion", value=st.session_state.companion_name)
-        st.session_state.companion_name = comp_name.strip() or "Mochi"
+unlocked_stickers = [s for s in ALL_STICKERS if st.session_state.streak_days >= s["req_streak"]]
 
-    WORLD_PLACES = {
-        "🇫🇷 Paris — Rainy Montmartre Café": {"emoji": "🥐☕🌧️", "vibe": "Warm croissants, soft rain on glass & golden streetlamps", "bg": "#f7e8d8"},
-        "🇯🇵 Tokyo — Midnight Shibuya Library": {"emoji": "🗼📚✨", "vibe": "Quiet wooden desks overlooking twinkling Tokyo city lights", "bg": "#e4e8f7"},
-        "🇯🇵 Kyoto — Bamboo & Matcha Tea House": {"emoji": "🎋🍵🎐", "vibe": "Rustling bamboo leaves, wind chimes & warm ceremonial matcha", "bg": "#e3f2e6"},
-        "🇨🇳 Shanghai — Bund Evening Tea Lounge": {"emoji": "🌃🍵✨", "vibe": "Warm jasmine tea overlooking glowing Pearl Tower reflections on the Huangpu River", "bg": "#fce8f0"},
-        "🇮🇳 Assam — Misty Brahmaputra Tea Garden": {"emoji": "🍃🌧️🫖", "vibe": "Emerald rolling tea hills, fresh monsoon mist & hot chai", "bg": "#e6f5ea"},
-        "🇨🇭 Switzerland — Snowy Alpine Cabin": {"emoji": "🏔️🔥📖", "vibe": "Crackling fireplace, hot cocoa & snow-capped mountain peaks", "bg": "#e8f3fa"},
-    }
+if "notebook_pages" not in st.session_state:
+    st.session_state.notebook_pages = [{"title": "Page 1 — Study Notes", "text": "", "ink": "#3d2c2e", "stickies": [], "stickers": []}]
+if "diary_entries" not in st.session_state:
+    st.session_state.diary_entries = []
+if "my_aims" not in st.session_state:
+    st.session_state.my_aims = "✦ Stay consistent every day\n✦ Build AETHER into a global student sanctuary"
+if "world_chat" not in st.session_state:
+    st.session_state.world_chat = [
+        {"sender": "Aiko (Tokyo)", "msg": "Studying physics by the Shibuya window! ☕📚"},
+        {"sender": "Lucas (Paris)", "msg": "Rainy afternoon in Montmartre—good luck everyone! 🥐🌧️"},
+    ]
 
-    place_name = st.selectbox("🗺️ Travel to a Peaceful Study Destination", list(WORLD_PLACES.keys()))
-    place = WORLD_PLACES[place_name]
+# =========================================================
+# PAGE: INFINITE GINGHAM NOTEBOOK + COLORED PENS + STICKIES
+# =========================================================
+if nav_page == "📓 Notes":
+    st.markdown("## 📓 AETHER Infinite Gingham Notebook")
+    p_idx = st.selectbox("📖 Select or Switch Page", range(len(st.session_state.notebook_pages)), format_func=lambda i: st.session_state.notebook_pages[i]["title"])
+    if st.button("➕ Add New Infinite Page"):
+        new_num = len(st.session_state.notebook_pages) + 1
+        st.session_state.notebook_pages.append({"title": f"Page {new_num} — Study Notes", "text": "", "ink": "#3d2c2e", "stickies": [], "stickers": []})
+        st.rerun()
+
+    page = st.session_state.notebook_pages[p_idx]
+
+    c_pen, c_sticky, c_stk = st.columns([1.2, 1.4, 1.4])
+    with c_pen:
+        PEN_INKS = {
+            "🖋️ Espresso Ink": "#3d2c2e",
+            "🌸 Berry Pink Ink": "#c2255c",
+            "🪻 Royal Lavender Ink": "#5f3dc4",
+            "🌿 Forest Matcha Ink": "#2b8a3e",
+            "🌊 Ocean Blue Ink": "#1864ab",
+        }
+        pen_choice = st.selectbox("✒️ Pen Ink Color", list(PEN_INKS.keys()))
+        page["ink"] = PEN_INKS[pen_choice]
+    with c_sticky:
+        sticky_txt = st.text_input("🗒️ Add Sticky Note", placeholder="Quick formula or reminder...")
+        sticky_col = st.selectbox("Sticky Color", ["#fff3bf (Butter)", "#ffd6e0 (Sakura)", "#d0f0f7 (Sky)", "#e6e6fa (Lilac)"])
+        if st.button("📌 Pin Sticky") and sticky_txt.strip():
+            page["stickies"].append({"text": sticky_txt.strip(), "color": sticky_col.split()[0]})
+            st.rerun()
+    with c_stk:
+        stk_choice = st.selectbox("🎀 Place Sticker", [f"{s['emoji']} {s['label']}" for s in unlocked_stickers])
+        if st.button("✨ Stick onto Page"):
+            page["stickers"].append(stk_choice)
+            st.rerun()
+
+    stickies_html = "".join([
+        f'<div style="display:inline-block; background:{st_item["color"]}; color:#2b2124 !important; padding:12px 16px; border-radius:6px 6px 18px 6px; margin:6px; box-shadow:2px 4px 10px rgba(0,0,0,0.08); font-size:14px; font-weight:600; transform:rotate(-1deg);">📌 {st_item["text"]}</div>'
+        for st_item in page["stickies"]
+    ])
+    stickers_html = "".join([
+        f'<span style="display:inline-block; background:#ffffff; border:2px dashed {t["c3"]}; border-radius:999px; padding:6px 14px; margin:4px; font-size:20px;">{st_badge}</span>'
+        for st_badge in page["stickers"]
+    ])
 
     st.markdown(
-        f'<div style="background:{place["bg"]}; border:2px solid {t["c3"]}; border-radius:26px; padding:28px; margin:12px 0 18px 0; text-align:center;">'
-        f'<div style="font-size:46px; margin-bottom:8px;">{place["emoji"]}</div>'
-        f'<h3 style="color:#2b2124 !important; margin:0 0 6px 0;">{place_name}</h3>'
-        f'<p style="color:#4a3b3f !important; font-style:italic; margin-bottom:14px;">{place["vibe"]}</p>'
-        f'<div style="display:inline-block; background:#ffffff; color:#2b2124 !important; padding:10px 22px; border-radius:999px; font-weight:700; border:1.5px solid {t["c3"]};">'
-        f'{st.session_state.companion_type} "{st.session_state.companion_name}" is studying quietly beside @{username} ✨'
+        f'<div style="background-color:{t["c1"]}; background-image:linear-gradient(90deg, rgba(255,255,255,0.45) 50%, transparent 50%), linear-gradient(rgba(255,255,255,0.45) 50%, transparent 50%); background-size:26px 26px; padding:22px; border-radius:24px; border:2px solid {t["c3"]}; margin-top:10px;">'
+        f'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">'
+        f'<span style="background:#ffffff; border:2px solid {t["c3"]}; border-radius:12px; padding:6px 14px; font-weight:700; color:#2b2124 !important;">🐰📖 {page["title"]}</span>'
+        f'<span style="background:#ffffff; border:2px solid {t["c3"]}; border-radius:12px; padding:6px 14px; font-size:13px; color:#2b2124 !important;">Date: {today.strftime("%d %b %Y")}</span>'
+        f'</div>'
+        f'<div style="background-color:#ffffff; background-image:linear-gradient(to right, rgba(180,170,185,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(180,170,185,0.22) 1px, transparent 1px); background-size:22px 22px; border:2px solid {t["c3"]}; border-radius:16px; padding:22px; min-height:300px;">'
+        f'<div style="margin-bottom:10px;">{stickies_html} {stickers_html}</div>'
+        f'<div style="color:{page["ink"]} !important; font-family:\'Georgia\', serif; font-size:17px; line-height:1.8; white-space:pre-wrap;">{page["text"] or "Start typing below with your colored ink pen... ✒️✨"}</div>'
         f'</div></div>',
         unsafe_allow_html=True,
     )
 
-    p1, p2 = st.columns([1.4, 1])
+    st.markdown(f"<style>textarea {{ color: {page['ink']} !important; font-family: 'Georgia', serif !important; font-size: 16px !important; }}</style>", unsafe_allow_html=True)
+    new_note_text = st.text_area("✒️ Type your notes (writes live onto the grid sheet above!):", value=page["text"], height=160)
+    if new_note_text != page["text"]:
+        page["text"] = new_note_text
+        st.rerun()
+    st.stop()
+
+# =========================================================
+# PAGE: PERSONAL DIARY (AIMS, GOALS & DAILY THOUGHTS)
+# =========================================================
+elif nav_page == "📔 Diary":
+    st.markdown("## 📔 My Personal AETHER Diary")
+    d1, d2 = st.columns([1, 1.4])
+    with d1:
+        st.markdown(f'<div class="light-card" style="background:{t["c1"]}; border:2px dashed {t["c3"]}; border-radius:20px; padding:16px; margin-bottom:10px;"><div style="font-weight:800; font-size:16px;">🌟 My Aims & Life Goals</div></div>', unsafe_allow_html=True)
+        aims_edit = st.text_area("Edit your aims & dreams:", value=st.session_state.my_aims, height=180)
+        if st.button("💖 Save My Aims"):
+            st.session_state.my_aims = aims_edit
+            st.success("Your aims are saved!")
+
+    with d2:
+        mood = st.selectbox("🌸 Today's Mood", ["✨ Inspired & Focused", "☕ Calm & Cozy", "🦋 Excited", "🌧️ Tired but Trying", "💖 Grateful"])
+        diary_stk = st.selectbox("🎀 Add a Diary Sticker", [f"{s['emoji']} {s['label']}" for s in unlocked_stickers])
+        diary_text = st.text_area("✍️ Dear Diary, today...", height=150, placeholder="Write about your day, wins, or thoughts...")
+        if st.button("🔒 Save Diary Entry", use_container_width=True) and diary_text.strip():
+            st.session_state.diary_entries.insert(0, {"date": today.strftime("%A, %d %B %Y"), "mood": mood, "sticker": diary_stk, "text": diary_text.strip()})
+            st.success("Saved to your diary!")
+            st.rerun()
+
+    st.divider()
+    st.markdown("### 📖 Past Diary Pages")
+    for entry in st.session_state.diary_entries:
+        st.markdown(f'<div class="light-card" style="background:#ffffff; border-left:6px solid {t["c3"]}; border-radius:16px; padding:18px; margin-bottom:12px;"><div style="font-size:13px; font-weight:700;">{entry["date"]} • {entry["mood"]} • {entry["sticker"]}</div><div style="margin-top:8px; font-family:\'Georgia\', serif; line-height:1.6;">{entry["text"]}</div></div>', unsafe_allow_html=True)
+    st.stop()
+
+# =========================================================
+# PAGE: STREAK-UNLOCKED CUTE STICKER VAULT
+# =========================================================
+elif nav_page == "🎀 Stickers":
+    st.markdown("## 🎀 AETHER Cute Sticker Vault")
+    st.info(f"🔥 Current Study Streak: **{st.session_state.streak_days} Day(s)** — **{len(unlocked_stickers)} / {len(ALL_STICKERS)}** stickers unlocked! Increase your streak to unlock more!")
+
+    categories = sorted(list(set(s["cat"] for s in ALL_STICKERS)))
+    for cat in categories:
+        st.markdown(f"### {cat}")
+        cat_items = [s for s in ALL_STICKERS if s["cat"] == cat]
+        scols = st.columns(3)
+        for idx, stk in enumerate(cat_items):
+            with scols[idx % 3]:
+                    if st.session_state.streak_days >= stk["req_streak"]:
+                        st.markdown(
+                        f'<div class="light-card" style="background:#ffffff; border:2px dashed {t["c3"]}; border-radius:20px; padding:18px; text-align:center; margin-bottom:10px;">'
+                        f'<div style="font-size:44px;">{stk["emoji"]}</div>'
+                        f'<div style="font-weight:700; margin-top:6px;">{stk["label"]}</div>'
+                        f'<div style="font-size:11px; color:#2b8a3e !important; font-weight:700;">✓ UNLOCKED</div></div>',
+                        unsafe_allow_html=True,
+                    )
+                    else:
+                        st.markdown(
+                        f'<div class="light-card" style="background:rgba(240,240,240,0.75); border:2px dashed #ccc; border-radius:20px; padding:18px; text-align:center; margin-bottom:10px; opacity:0.65;">'
+                        f'<div style="font-size:44px;">🔒</div>'
+                        f'<div style="font-weight:700; margin-top:6px;">{stk["label"]}</div>'
+                        f'<div style="font-size:11px; color:#b06000 !important; font-weight:700;">Unlocks at {stk["req_streak"]}-Day Streak</div></div>',
+                        unsafe_allow_html=True,
+                    )
+    st.stop()
+
+
+# =========================================================
+# PAGE: INTERACTIVE 2D WALKING VIRTUAL AETHER WORLD
+# =========================================================
+elif nav_page == "🌍 AETHER World":
+    st.markdown("## 🌍 AETHER Virtual Study World")
+    w1, w2 = st.columns(2)
+    with w1:
+        comp_choice = st.selectbox("🐾 Choose Your Walking Avatar", ["🐶 Starry Puppy", "🐱 Sakura Kitten", "🐰 Cloud Bunny", "🦊 Matcha Fox", "👧 Chibi Scholar"])
+        st.session_state.companion_type = comp_choice
+    with w2:
+        comp_name = st.text_input("🎀 Character Name", value=st.session_state.companion_name)
+        st.session_state.companion_name = comp_name.strip() or "Mochi"
+
+    WORLD_CONFIG = {
+        "🇫🇷 Paris — Montmartre Café Street": {"sky": "#fbe8d8", "road": "#6d6875", "landmark": "🗼 Eiffel Tower & Boulangerie Café ☕🥐", "accent": "#e5989b"},
+        "🇯🇵 Tokyo — Shibuya Crossing & Library": {"sky": "#dce4f7", "road": "#4a4e69", "landmark": "🗼 Tokyo Tower & Midnight Book Café 📚✨", "accent": "#72efdd"},
+        "🇯🇵 Kyoto — Arashiyama Bamboo & Tea Street": {"sky": "#e2f3e4", "road": "#7f8c72", "landmark": "⛩️ Torii Gate & Matcha Tea House 🍵🎋", "accent": "#80ed99"},
+        "🇨🇳 Shanghai — The Bund & Pearl Tower Promenade": {"sky": "#fce4ec", "road": "#5c5470", "landmark": "🏙️ Oriental Pearl Tower & Jasmine Tea Café 🏮🍵", "accent": "#ff8fab"},
+        "🇮🇳 Assam — Misty Brahmaputra Tea Valley": {"sky": "#e3f6e8", "road": "#6b705c", "landmark": "🍃 Emerald Tea Estates & Cozy Chai Hut 🫖🌧️", "accent": "#95d5b2"},
+        "🇨🇭 Switzerland — Zermatt Alpine Village": {"sky": "#e3f2fd", "road": "#78909c", "landmark": "🏔️ Matterhorn Peak & Hot Cocoa Chalet 🔥📖", "accent": "#90e0ef"},
+    }
+
+    place_name = st.selectbox("🗺️ Travel to Virtual City", list(WORLD_CONFIG.keys()))
+    cfg = WORLD_CONFIG[place_name]
+    avatar_emoji = comp_choice.split()[0]
+    char_label = f"{st.session_state.companion_name} (@{username})"
+
+    open_tag = chr(60)
+    close_tag = chr(62)
+    world_html = (
+        f'{open_tag}div style="font-family:sans-serif; text-align:center;"{close_tag}'
+        f'{open_tag}canvas id="worldCanvas" width="820" height="340" style="width:100%; max-width:820px; border-radius:22px; border:2px solid {t["c3"]}; background:{cfg["sky"]}; cursor:pointer;"{close_tag}{open_tag}/canvas{close_tag}'
+        f'{open_tag}div style="margin-top:8px; font-size:13px; color:#444;"{close_tag}🎮 Click anywhere on the street or use Arrow Keys / WASD to walk around!{open_tag}/div{close_tag}'
+        f'{open_tag}/div{close_tag}'
+        f'{open_tag}script{close_tag}'
+        f'const canvas = document.getElementById("worldCanvas");'
+        f'const ctx = canvas.getContext("2d");'
+        f'let player = {{ x: 140, y: 245, targetX: 140, targetY: 245 }};'
+        f'let trainX = -180; let carX = 860;'
+        f'const npcs = ['
+        f'{{ x: 320, y: 235, emoji: "🐱", name: "Aiko", status: "Math 📚" }},'
+        f'{{ x: 540, y: 255, emoji: "🐰", name: "Lucas", status: "Notes ☕" }},'
+        f'{{ x: 700, y: 230, emoji: "🦊", name: "Mei", status: "Quiz ✨" }}'
+        f'];'
+        f'canvas.addEventListener("click", (e) => {{'
+        f'const rect = canvas.getBoundingClientRect();'
+        f'player.targetX = (e.clientX - rect.left) * (canvas.width / rect.width);'
+        f'player.targetY = Math.max(195, Math.min(315, (e.clientY - rect.top) * (canvas.height / rect.height)));'
+        f'}});'
+        f'window.addEventListener("keydown", (e) => {{'
+        f'const step = 18;'
+        f'if (e.key === "ArrowRight" || e.key === "d") player.targetX = Math.min(790, player.x + step);'
+        f'if (e.key === "ArrowLeft" || e.key === "a") player.targetX = Math.max(30, player.x - step);'
+        f'if (e.key === "ArrowUp" || e.key === "w") player.targetY = Math.max(195, player.y - step);'
+        f'if (e.key === "ArrowDown" || e.key === "s") player.targetY = Math.min(315, player.y + step);'
+        f'}});'
+        f'function draw() {{'
+        f'ctx.clearRect(0, 0, canvas.width, canvas.height);'
+        f'ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.roundRect(16, 14, 788, 36, 18); ctx.fill();'
+        f'ctx.fillStyle = "#2b2124"; ctx.font = "bold 14px Georgia"; ctx.fillText("{place_name}  •  {cfg["landmark"]}", 30, 37);'
+        f'ctx.fillStyle = "#fff5f7"; ctx.beginPath(); ctx.roundRect(60, 75, 190, 110, 16); ctx.fill();'
+        f'ctx.fillStyle = "{cfg["accent"]}"; ctx.beginPath(); ctx.roundRect(52, 65, 206, 26, 12); ctx.fill();'
+        f'ctx.fillStyle = "#2b2124"; ctx.font = "bold 13px sans-serif"; ctx.fillText("☕ AETHER Cozy Café", 85, 83);'
+        f'ctx.font = "28px serif"; ctx.fillText("🥐 🍰 🧋", 92, 145);'
+        f'ctx.fillStyle = "#adb5bd"; ctx.fillRect(0, 152, canvas.width, 8);'
+        f'trainX += 2.2; if (trainX > canvas.width + 60) trainX = -200;'
+        f'ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(trainX, 122, 175, 28, 12); ctx.fill();'
+        f'ctx.fillStyle = "#333"; ctx.font = "bold 12px sans-serif"; ctx.fillText("🚄 AETHER Express", trainX + 24, 140);'
+        f'ctx.fillStyle = "#f8f9fa"; ctx.fillRect(0, 185, canvas.width, 95);'
+        f'ctx.fillStyle = "{cfg["road"]}"; ctx.fillRect(0, 280, canvas.width, 60);'
+        f'carX -= 1.8; if (carX < -120) carX = canvas.width + 60;'
+        f'ctx.font = "34px serif"; ctx.fillText("🚗", carX, 318);'
+        f'npcs.forEach(n => {{'
+        f'ctx.font = "32px serif"; ctx.fillText(n.emoji, n.x - 16, n.y);'
+        f'ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.beginPath(); ctx.roundRect(n.x - 48, n.y - 54, 96, 22, 10); ctx.fill();'
+        f'ctx.fillStyle = "#2b2124"; ctx.font = "bold 10px sans-serif"; ctx.fillText(n.name + ": " + n.status, n.x - 42, n.y - 39);'
+        f'}});'
+        f'player.x += (player.targetX - player.x) * 0.12; player.y += (player.targetY - player.y) * 0.12;'
+        f'ctx.font = "38px serif"; ctx.fillText("{avatar_emoji}", player.x - 18, player.y);'
+        f'ctx.fillStyle = "#3d2c2e"; ctx.beginPath(); ctx.roundRect(player.x - 62, player.y - 58, 124, 24, 12); ctx.fill();'
+        f'ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px sans-serif"; ctx.fillText("{char_label}", player.x - 52, player.y - 42);'
+        f'requestAnimationFrame(draw);'
+        f'}} draw();'
+        f'{open_tag}/script{close_tag}'
+    )
+    components.html(world_html, height=380)
+
+    p1, p2 = st.columns([1.1, 1.3])
     with p1:
         st.markdown("### 🎹 Peaceful Study Piano")
-        st.caption("Press play for calm ambient study music while you focus:")
         st.audio("https://soundhelix.com")
-    with p2:
-        st.markdown("### ⏱️ Focus Block Tracker")
-        st.write(f"Completed today: **{done} / {total}** blocks")
+        st.write(f"Focus Blocks Today: **{done} / {total}**")
         if st.button("✅ Complete 1 Focus Block (+25 min)", use_container_width=True):
             st.session_state.study_blocks_done += 1
             st.session_state.total_blocks_ever += 1
             st.balloons()
             st.rerun()
 
+    with p2:
+        st.markdown("### 💬 City Study Lounge & Friends Chat")
+        for m in st.session_state.world_chat[-4:]:
+            st.markdown(f'<div class="light-card" style="background:#ffffff; border-radius:12px; padding:8px 14px; margin-bottom:6px; font-size:13px;"><b>{m["sender"]}:</b> {m["msg"]}</div>', unsafe_allow_html=True)
+        chat_msg = st.text_input("Say hi to students in this city:", placeholder="Anyone studying for exams right now? ✨")
+        if st.button("Send Message 💌") and chat_msg.strip():
+            st.session_state.world_chat.append({"sender": f"{st.session_state.companion_name} (@{username})", "msg": chat_msg.strip()})
+            st.rerun()
+
     st.stop()
+
+
 
 # =========================================================
 # PAGE 3: HOME — KAWAII STAR-PUPPY & PILL-TAPE DASHBOARD
