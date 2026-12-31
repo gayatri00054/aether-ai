@@ -305,15 +305,198 @@ with st.sidebar:
     st.divider()
     import datetime
 
-# --- CELESTIAL HOME DASHBOARD ---
+import datetime
+
+# --- INITIALIZE DASHBOARD STATE ---
+if "study_blocks_done" not in st.session_state:
+    st.session_state.study_blocks_done = 0
+if "study_blocks_total" not in st.session_state:
+    st.session_state.study_blocks_total = 4
+if "upcoming_exams" not in st.session_state:
+    st.session_state.upcoming_exams = []
+if "total_blocks_ever" not in st.session_state:
+    st.session_state.total_blocks_ever = 0
+
 username = st.session_state.get("user_name", "scholar")
 today = datetime.date.today()
+done = st.session_state.study_blocks_done
+total = st.session_state.study_blocks_total
+pct = int((done / total) * 100) if total > 0 else 0
+exams_count = len(st.session_state.upcoming_exams)
 
+# Build 7-day week strip (Mon - Sun)
+start_of_week = today - datetime.timedelta(days=today.weekday())
+week_html = ""
+for i in range(7):
+    d = start_of_week + datetime.timedelta(days=i)
+    day_name = d.strftime("%a")
+    day_num = d.day
+    is_today = (d == today)
+    circle_style = (
+        f"border: 2px solid {t['text']}; background: {t['card']}; font-weight: 700;"
+        if is_today else
+        "border: 1.5px solid rgba(120,120,120,0.25); background: rgba(255,255,255,0.65);"
+    )
+    week_html += f"""
+    <div style="text-align:center; flex:1;">
+        <div style="font-size:12px; opacity:0.75; margin-bottom:8px;">{day_name}</div>
+        <div style="width:40px; height:40px; line-height:37px; border-radius:50%; margin:0 auto; font-size:14px; color:#2b252c; {circle_style}">
+            {day_num}
+        </div>
+    </div>
+    """
+
+# Scrapbook & Bento CSS
+st.markdown("""
+<style>
+.aether-bento-hero {
+    background-color: #f9ead8;
+    background-image: radial-gradient(rgba(160, 125, 95, 0.22) 1.3px, transparent 1.3px);
+    background-size: 16px 16px;
+    border-radius: 26px 26px 90px 26px;
+    padding: 28px 30px;
+    color: #3d2c2e !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    border: 1px solid rgba(210, 180, 150, 0.45);
+    min-height: 215px;
+}
+.aether-bento-hero * { color: #3d2c2e !important; }
+.aether-stat-lilac {
+    background: #ebdcf5;
+    border-radius: 22px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(180, 150, 210, 0.4);
+}
+.aether-stat-sky {
+    background: #d9eef8;
+    border-radius: 22px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(140, 190, 220, 0.4);
+}
+.aether-stat-lilac *, .aether-stat-sky * { color: #2c2533 !important; }
+.washi-card {
+    position: relative;
+    border-radius: 18px;
+    padding: 22px 20px 18px 20px;
+    margin-top: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+}
+.washi-card * { color: #33292e !important; }
+.washi-tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1.5deg);
+    width: 78px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.65);
+    border-left: 2px dashed rgba(180,180,180,0.45);
+    border-right: 2px dashed rgba(180,180,180,0.45);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.week-strip-card {
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 22px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    border: 1px solid rgba(200, 190, 205, 0.45);
+}
+.week-strip-card * { color: #2f262c !important; }
+</style>
+""", unsafe_allow_html=True)
+
+# ROW 1: Polka-Dot Greeting Card (Left) + Stacked Streak & Study Blocks (Right)
+col_hero, col_side = st.columns([2.1, 1])
+
+with col_hero:
+    st.markdown(f"""
+    <div class="aether-bento-hero">
+        <div style="font-size:13px; opacity:0.75; margin-bottom:6px;">{today.strftime('%A, %d %B')}</div>
+        <div style="font-family:'Georgia', serif; font-size:40px; font-weight:700; line-height:1.15; margin-bottom:10px;">
+            Hello @{username}.
+        </div>
+        <div style="font-style:italic; font-size:15px; opacity:0.85; margin-bottom:18px;">
+            "Small daily orbits create giant constellations of knowledge." ✦
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <span style="background:#5c3a4d; color:#ffffff !important; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600;">
+                ⏱️ Focus Mode Ready
+            </span>
+            <span style="background:#ffffff; color:#3d2c2e !important; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid rgba(0,0,0,0.08);">
+                📅 {total - done} Blocks Remaining
+            </span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_side:
+    st.markdown(f"""
+    <div class="aether-stat-lilac">
+        <div>
+            <div style="font-size:32px; font-weight:700; line-height:1;">{st.session_state.streak_days}</div>
+            <div style="font-size:13px; opacity:0.8; margin-top:4px;">🔥 day streak</div>
+        </div>
+        <div style="font-size:34px;">🍀</div>
+    </div>
+    <div class="aether-stat-sky">
+        <div>
+            <div style="font-size:32px; font-weight:700; line-height:1;">{done}<span style="font-size:20px; opacity:0.65;">/{total}</span></div>
+            <div style="font-size:13px; opacity:0.8; margin-top:4px;">study blocks today</div>
+        </div>
+        <div style="font-size:34px;">⭐</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+# ROW 2: 3 Scrapbook Washi-Tape Cards
+m1, m2, m3 = st.columns(3)
+
+with m1:
+    st.markdown(f"""
+    <div class="washi-card" style="background:#f9dfe9;">
+        <div class="washi-tape"></div>
+        <div style="font-size:13px; font-weight:600; opacity:0.8;">On your horizon</div>
+        <div style="font-size:30px; font-weight:700; margin:6px 0 2px 0;">{exams_count}</div>
+        <div style="font-size:12px; opacity:0.75;">upcoming exams</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with m2:
+    st.markdown(f"""
+    <div class="washi-card" style="background:#fcfaf7;">
+        <div class="washi-tape"></div>
+        <div style="font-size:13px; font-weight:600; opacity:0.8;">Little wins</div>
+        <div style="font-size:30px; font-weight:700; margin:6px 0 2px 0;">{pct}%</div>
+        <div style="font-size:12px; opacity:0.75;">of today's study plan</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with m3:
+    st.markdown(f"""
+    <div class="washi-card" style="background:#e2f0fa;">
+        <div class="washi-tape"></div>
+        <div style="font-size:13px; font-weight:600; opacity:0.8;">Study journey</div>
+        <div style="font-size:30px; font-weight:700; margin:6px 0 2px 0;">{st.session_state.total_blocks_ever} <span style="font-size:13px; font-weight:500; opacity:0.7;">+{done} today</span></div>
+        <div style="font-size:12px; opacity:0.75;">study blocks so far</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+# ROW 3: This Week Circular Calendar Strip
 st.markdown(f"""
-<div style="background:{t['card']}; border:1px solid {t['border']}; border-radius:22px; padding:28px; margin-bottom:18px;">
-    <p style="font-size:14px; opacity:0.8; margin-bottom:4px;">✦ {today.strftime('%A, %d %B %Y')}</p>
-    <h1 style="font-family:'Georgia', serif; font-size:38px; margin:0 0 8px 0;">Hello @{username}.</h1>
-    <p style="font-style:italic; opacity:0.85; margin-bottom:18px;">"Small daily orbits create giant constellations of knowledge."</p>
+<div class="week-strip-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span style="font-family:'Georgia', serif; font-size:20px; font-weight:700;">This week</span>
+        <span style="font-size:12px; opacity:0.65;">{done} of {total} study blocks completed today</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        {week_html}
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
