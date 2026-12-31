@@ -337,14 +337,12 @@ for i in range(7):
         if is_today else
         "border: 1.5px solid rgba(120,120,120,0.25); background: rgba(255,255,255,0.65);"
     )
-    week_html += f"""
-    <div style="text-align:center; flex:1;">
-        <div style="font-size:12px; opacity:0.75; margin-bottom:8px;">{day_name}</div>
-        <div style="width:40px; height:40px; line-height:37px; border-radius:50%; margin:0 auto; font-size:14px; color:#2b252c; {circle_style}">
-            {day_num}
-        </div>
-    </div>
-    """
+    week_html += (
+        f'<div style="text-align:center; flex:1;">'
+        f'<div style="font-size:12px; opacity:0.75; margin-bottom:8px;">{day_name}</div>'
+        f'<div style="width:40px; height:40px; line-height:37px; border-radius:50%; margin:0 auto; font-size:14px; color:#2b252c; {circle_style}">{day_num}</div>'
+        f'</div>'
+    )
 
 # Scrapbook & Bento CSS
 st.markdown("""
