@@ -16,101 +16,31 @@ st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
 cookies = CookieController()
 
 THEMES = {
-    "🍷 Velvet Burgundy": {
-        "bg": "linear-gradient(180deg, #3b0a18 0%, #24050e 100%)",
-        "card": "#21040d",
-        "chat": "#380917",
-        "border": "#69172e",
-        "text": "#fdf6f8",
-        "accent": "#f5d696",
-        "logo_stroke": "#e2e8f0",
-    },
-    "🍦 Vanilla & Clover": {
-        "bg": "linear-gradient(180deg, #f9faef 0%, #f1f5dc 100%)",
-        "card": "#eff3d8",
-        "chat": "#ffffff",
-        "border": "#d6dfb8",
-        "text": "#6b4f35",
-        "accent": "#8bb8be",
-        "logo_stroke": "#6b4f35",
-    },
-    "🎀 Baby Pink": {
-        "bg": "linear-gradient(180deg, #fdf6f8 0%, #f9e4ec 100%)",
-        "card": "#f7dce6",
-        "chat": "#ffffff",
-        "border": "#ecc2d2",
-        "text": "#663a49",
-        "accent": "#f3bed1",
-        "logo_stroke": "#663a49",
-    },
-    "🍑 Soft Apricot": {
-        "bg": "linear-gradient(180deg, #fdf8f2 0%, #fceddc 100%)",
-        "card": "#fae2c8",
-        "chat": "#ffffff",
-        "border": "#f0cca8",
-        "text": "#78482a",
-        "accent": "#f5c293",
-        "logo_stroke": "#78482a",
-    },
-    "🌻 Buttercream Sun": {
-        "bg": "linear-gradient(180deg, #fdf9ef 0%, #fbf0cf 100%)",
-        "card": "#f9e9bd",
-        "chat": "#ffffff",
-        "border": "#edd595",
-        "text": "#6d521e",
-        "accent": "#f3d98b",
-        "logo_stroke": "#6d521e",
-    },
-    "🪻 Pastel Lavender": {
-        "bg": "linear-gradient(180deg, #f8f6fc 0%, #ede6f9 100%)",
-        "card": "#e4daf6",
-        "chat": "#ffffff",
-        "border": "#d1c2ee",
-        "text": "#473c6b",
-        "accent": "#cbb7ee",
-        "logo_stroke": "#473c6b",
-    },
-    "🌿 Pastel Sage": {
-        "bg": "linear-gradient(180deg, #f4f9f5 0%, #e3f0e5 100%)",
-        "card": "#d9eadc",
-        "chat": "#ffffff",
-        "border": "#bdd9c2",
-        "text": "#355442",
-        "accent": "#b5d8bc",
-        "logo_stroke": "#355442",
-    },
-    "☁️ Baby Blue": {
-        "bg": "linear-gradient(180deg, #f3f8fc 0%, #e2eff9 100%)",
-        "card": "#d7e8f6",
-        "chat": "#ffffff",
-        "border": "#bad6ed",
-        "text": "#2e4866",
-        "accent": "#b2d3ed",
-        "logo_stroke": "#2e4866",
-    },
-    "📜 Soft Paper": {
-        "bg": "linear-gradient(180deg, #f8f7f5 0%, #efede8 100%)",
-        "card": "#e6e3dc",
-        "chat": "#ffffff",
-        "border": "#d4d0c7",
-        "text": "#262523",
-        "accent": "#c8c3b8",
-        "logo_stroke": "#262523",
-    },
-    "🖤 Soft Noir": {
-        "bg": "linear-gradient(180deg, #1b1c20 0%, #121316 100%)",
-        "card": "#23252a",
-        "chat": "#2b2d33",
-        "border": "#3b3e45",
-        "text": "#ebecf0",
-        "accent": "#d0d3dc",
-        "logo_stroke": "#ebecf0",
-    },
+    "01. Soft Girl 💕": {"c1": "#FFD6E0", "c2": "#FFC1CC", "c3": "#FFB6C1", "c4": "#F8EDE7", "c5": "#FFF6F8", "text": "#592B37", "dark": False},
+    "02. Sage Dreams 🌿": {"c1": "#DCE5D4", "c2": "#B7C9B0", "c3": "#A3B18A", "c4": "#6B8E6E", "c5": "#EDEAE0", "text": "#263B29", "dark": False},
+    "03. Warm Neutrals 🤎": {"c1": "#F5E6D3", "c2": "#E8D5C4", "c3": "#D6B89E", "c4": "#B38B6D", "c5": "#8B6B4D", "text": "#3D2B1F", "dark": False},
+    "04. Ocean Breeze 🌊": {"c1": "#D0F0F7", "c2": "#A8E0E9", "c3": "#7EC8E3", "c4": "#4FA3B7", "c5": "#E6F6F8", "text": "#1A434E", "dark": False},
+    "05. Lilac Haze 🌸": {"c1": "#E6E6FA", "c2": "#D8B4FE", "c3": "#C8A2C8", "c4": "#A78BC5", "c5": "#F2EEFF", "text": "#3A2654", "dark": False},
+    "06. Sunset Glow 🌅": {"c1": "#FFD3B6", "c2": "#FFB7A3", "c3": "#FF8C66", "c4": "#FFB347", "c5": "#FFF1D0", "text": "#572A18", "dark": False},
+    "07. Modern Minimal 🤍": {"c1": "#F7F7F7", "c2": "#E6E6E6", "c3": "#CFCFCF", "c4": "#A6A6A6", "c5": "#333333", "text": "#222222", "dark": False},
+    "08. Boho Vibes 🍂": {"c1": "#EADBC8", "c2": "#D4A373", "c3": "#B76E4D", "c4": "#7A5E45", "c5": "#F5ECE2", "text": "#3E2A1C", "dark": False},
+    "09. Blue Hour 🌌": {"c1": "#E6ECF5", "c2": "#B7C6E6", "c3": "#6D8DBF", "c4": "#3D5A80", "c5": "#1B263B", "text": "#1B263B", "dark": False},
+    "10. Rose Garden 🌹": {"c1": "#FFE4E1", "c2": "#FFB6C1", "c3": "#E57373", "c4": "#B94F6F", "c5": "#6E2C3D", "text": "#4D1927", "dark": False},
+    "11. Matcha Latte 🍵": {"c1": "#EAF4EA", "c2": "#CDE7CD", "c3": "#9ACD9A", "c4": "#6FAF6F", "c5": "#8B5E3C", "text": "#234223", "dark": False},
+    "12. Midnight Luxe ✨": {"c1": "#0D1321", "c2": "#1D1B2F", "c3": "#3A2F4F", "c4": "#D4AF37", "c5": "#F5E6C8", "text": "#F5E6C8", "dark": True},
+    "🍷 Velvet Burgundy": {"c1": "#24050e", "c2": "#3b0a18", "c3": "#69172e", "c4": "#f5d696", "c5": "#fdf6f8", "text": "#fdf6f8", "dark": True},
 }
 
+if "selected_theme" not in st.session_state:
+    st.session_state.selected_theme = "01. Soft Girl 💕"
 
-selected_theme = st.sidebar.selectbox("🎨 Studio Theme Palette", list(THEMES.keys()))
-t = THEMES[selected_theme]
+t = THEMES[st.session_state.selected_theme]
+t["bg"] = t["c1"] if t["dark"] else t["c5"]
+t["card"] = t["c2"] if t["dark"] else t["c1"]
+t["chat"] = t["c2"] if t["dark"] else "#ffffff"
+t["border"] = t["c3"]
+t["accent"] = t["c4"]
+t["logo_stroke"] = t["c4"] if t["dark"] else t["text"]
 
 st.markdown(f"""
 <style>
@@ -118,42 +48,33 @@ st.markdown(f"""
     section[data-testid="stSidebar"] {{ background-color: {t['card']}; border-right: 1px solid {t['border']}; }}
     .stChatMessage {{ background-color: {t['chat']}; border: 1px solid {t['border']}; border-radius: 14px; padding: 12px; }}
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage strong, .stChatMessage code, .stChatMessage h1, .stChatMessage h2, h1, h2, h3, label, p, span {{ color: {t['text']} !important; }}
-        [data-testid="stNotification"], [data-testid="stNotification"] *,
+    [data-testid="stNotification"], [data-testid="stNotification"] *,
     [data-testid="stAlert"], [data-testid="stAlert"] *,
-    div[role="alert"], div[role="alert"] * {{
-        color: #111111 !important;
-    }}
-
-    input, textarea, select, [data-baseweb="select"] * {{
-        color: #000000 !important;
-    }}
+    div[role="alert"], div[role="alert"] * {{ color: #111111 !important; }}
+    input, textarea, select, [data-baseweb="select"] * {{ color: #000000 !important; }}
     .stButton > button, .stButton > button * {{
-        background-color: {t['accent']} !important;
-        color: #111111 !important;
-        border-radius: 12px;
-        font-weight: bold;
+        background-color: {t['c3']} !important;
+        color: {'#ffffff' if t['dark'] else '#1f1a1d'} !important;
+        border-radius: 14px;
+        font-weight: 700;
     }}
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown(f"""
-<div style="display:flex; align-items:center; justify-content:center; gap:18px; padding:24px 16px; margin-bottom:12px; border-radius:18px; background:{t['card']}; border:1px solid {t['border']};">
-    <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://w3.org">
+<div style="display:flex; align-items:center; justify-content:center; gap:18px; padding:22px 16px; margin-bottom:12px; border-radius:18px; background:{t['card']}; border:1px solid {t['border']};">
+    <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://w3.org">
         <ellipse cx="50" cy="50" rx="42" ry="18" transform="rotate(-45 50 50)" stroke="{t['logo_stroke']}" stroke-width="5"/>
         <ellipse cx="50" cy="50" rx="42" ry="18" transform="rotate(45 50 50)" stroke="{t['logo_stroke']}" stroke-width="5"/>
         <circle cx="50" cy="50" r="5" fill="{t['accent']}"/>
     </svg>
-    <span style="font-family:'Georgia', serif; font-style:italic; font-size:46px; font-weight:bold; letter-spacing:4px; color:{t['text']};">
+    <span style="font-family:'Georgia', serif; font-style:italic; font-size:44px; font-weight:bold; letter-spacing:4px; color:{t['text']};">
         AETHER
     </span>
 </div>
 """, unsafe_allow_html=True)
 
-
-
-
-
-st.image("aether_logo.png.jpg", use_container_width=True)  
+ 
 # --- STUDENT WELCOME & LOGIN GATE ---
 saved_user_name = cookies.get("aether_user_name")
 saved_user_email = cookies.get("aether_user_email")
@@ -263,13 +184,69 @@ if st.session_state.last_study_date != today_str:
 UPI_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfAnOPXSSc6eYRKSBICKprgJAJCNSUaR9uhVMrUDNB9A5lgMg/viewform?usp=header"
 
 with st.sidebar:
-    st.header("⚙️ AETHER Control")
+    if "nav_page" not in st.session_state:
+             st.session_state.nav_page = "🏠 Home"
+
+    # Kawaii Washi-Tape Header Strip (Changes color dynamically with theme!)
+    st.markdown(f"""
+    <div style="
+        background: linear-gradient(90deg, {t['c2']} 0%, {t['c3']} 100%);
+        border: 2px dashed rgba(255,255,255,0.85);
+        border-radius: 999px;
+        padding: 12px 18px;
+        margin-bottom: 16px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    ">
+        <span style="font-family:'Georgia', serif; font-style:italic; font-weight:800; font-size:18px; letter-spacing:2px; color:#2b2124 !important;">
+            ✦ AETHER TAPE ✦
+        </span>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Style sidebar buttons to look like long rounded Washi-Tape strips# 
+    st.markdown(f"""
+    <style>
+    section[data-testid="stSidebar"] .stButton > button {{
+        border-radius: 999px !important;
+        padding: 12px 20px !important;
+        margin-bottom: 6px !important;
+        border: 2px dashed rgba(255, 255, 255, 0.85) !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05) !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        transition: transform 0.15s ease !important;
+    }}
+    section[data-testid="stSidebar"] .stButton > button:hover {{
+        transform: scale(1.02) !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+
+    # 4 Rounded Washi-Tape Navigation Pills
+    menu_items = [
+        ("🏠 Home", t["c1"]),
+        ("✦ AI Studio", t["c2"]),
+       ("🌍 AETHER World", t["c3"]),
+        ("⚙️ Settings", t["c4"]),
+    ]
+
+    for label, tape_color in menu_items:
+        is_active = (st.session_state.nav_page == label)
+        display_label = f"🎀 {label} ✦" if is_active else label
+        if st.button(display_label, key=f"nav_{label}", use_container_width=True):
+            st.session_state.nav_page = label
+            st.rerun()
+
+    nav_page = st.session_state.nav_page
+    st.divider()
 
     if "GEMINI_API_KEY" in st.secrets:
         api_key = st.secrets["GEMINI_API_KEY"]
         st.success("✦ AETHER Cloud Connected")
     else:
         api_key = st.text_input("Google Gemini API Key", type="password")
+
 
     st.info(f"🔥 Study Streak: **{st.session_state.streak_days} Day(s)**")
 
@@ -291,8 +268,8 @@ with st.sidebar:
             f"• ⚔️ Quiz Battle: **{5 - u['quiz']}/5**"
         )
 
-    vip_input = st.text_input("Have a VIP Code? Enter here:", type="password")
-    if st.button("🔓 Unlock Unlimited VIP"):
+        vip_input = st.text_input("Have a VIP Code? Enter here:", type="password")
+        if st.button("🔓 Unlock Unlimited VIP"):
             if vip_input.strip() in valid_codes:
                 st.session_state.is_vip = True
                 cookies.set("aether_is_vip", "true", max_age=60 * 60 * 24 * 365)
@@ -300,14 +277,12 @@ with st.sidebar:
             else:
                 st.error("Invalid VIP code. Check your pass and try again!")
 
-    st.markdown(f"👉 **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**")
+        st.markdown(f"👉 **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**")
 
-    st.divider()
-    import datetime
-
+st.divider()
 import datetime
 
-# --- INITIALIZE DASHBOARD STATE ---
+# --- INITIALIZE DASHBOARD & WORLD STATE ---
 if "study_blocks_done" not in st.session_state:
     st.session_state.study_blocks_done = 0
 if "study_blocks_total" not in st.session_state:
@@ -316,6 +291,10 @@ if "upcoming_exams" not in st.session_state:
     st.session_state.upcoming_exams = []
 if "total_blocks_ever" not in st.session_state:
     st.session_state.total_blocks_ever = 0
+if "companion_name" not in st.session_state:
+    st.session_state.companion_name = "Mochi"
+if "companion_type" not in st.session_state:
+    st.session_state.companion_type = "🐶 Starry Puppy"
 
 username = st.session_state.get("user_name", "scholar")
 today = datetime.date.today()
@@ -323,6 +302,264 @@ done = st.session_state.study_blocks_done
 total = st.session_state.study_blocks_total
 pct = int((done / total) * 100) if total > 0 else 0
 exams_count = len(st.session_state.upcoming_exams)
+
+# =========================================================
+# PAGE 1: SETTINGS & 12 VISUAL 5-SWATCH PALETTES
+# =========================================================
+if nav_page == "⚙️ Settings":
+    st.markdown("## ⚙️ Studio Settings & Colour Palettes")
+    new_name = st.text_input("✨ Your Display Handle (@username)", value=username)
+    if st.button("Save Handle"):
+        st.session_state.user_name = new_name.strip() or "scholar"
+        st.success(f"Updated handle to @{st.session_state.user_name}!")
+
+    st.divider()
+    st.markdown("### 🎨 Aesthetic Colour Palettes")
+    st.write("Choose a palette to automatically recolor your dashboard, mascot cards, and washi-tape sidebar!")
+
+    cols = st.columns(2)
+    for idx, (theme_name, pal) in enumerate(THEMES.items()):
+        with cols[idx % 2]:
+            swatches = "".join([
+                f'<div style="flex:1; height:38px; background:{pal[k]}; border-radius:8px; border:1px solid rgba(0,0,0,0.08);"></div>'
+                for k in ["c1", "c2", "c3", "c4", "c5"]
+            ])
+            border_style = f"2.5px solid {pal['c3']}" if st.session_state.selected_theme == theme_name else "1.5px solid #e5e5e5"
+            st.markdown(
+                f'<div style="background:#ffffff; border-radius:16px; padding:14px; margin-bottom:8px; border:{border_style};">'
+                f'<div style="font-weight:700; font-size:14px; color:#222222 !important; margin-bottom:8px;">{theme_name}</div>'
+                f'<div style="display:flex; gap:6px;">{swatches}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            if st.button(f"Apply {theme_name}", key=f"theme_btn_{idx}", use_container_width=True):
+                st.session_state.selected_theme = theme_name
+                st.rerun()
+    st.stop()
+
+# =========================================================
+# PAGE 2: AETHER WORLD (CHARACTERS, PLACES & PIANO MUSIC)
+# =========================================================
+elif nav_page == "🌍 AETHER World":
+    st.markdown("## 🌍 AETHER World — Peaceful Study Sanctuary")
+
+    w1, w2 = st.columns(2)
+    with w1:
+        comp_choice = st.selectbox(
+            "🐾 Choose Your Study Companion",
+            ["🐶 Starry Puppy", "🐱 Sakura Kitten", "🐰 Cloud Bunny", "🦊 Matcha Fox", "🐻 Honey Bear"]
+        )
+        st.session_state.companion_type = comp_choice
+    with w2:
+        comp_name = st.text_input("🎀 Name Your Companion", value=st.session_state.companion_name)
+        st.session_state.companion_name = comp_name.strip() or "Mochi"
+
+    WORLD_PLACES = {
+        "🇫🇷 Paris — Rainy Montmartre Café": {"emoji": "🥐☕🌧️", "vibe": "Warm croissants, soft rain on glass & golden streetlamps", "bg": "#f7e8d8"},
+        "🇯🇵 Tokyo — Midnight Shibuya Library": {"emoji": "🗼📚✨", "vibe": "Quiet wooden desks overlooking twinkling Tokyo city lights", "bg": "#e4e8f7"},
+        "🇯🇵 Kyoto — Bamboo & Matcha Tea House": {"emoji": "🎋🍵🎐", "vibe": "Rustling bamboo leaves, wind chimes & warm ceremonial matcha", "bg": "#e3f2e6"},
+        "🇨🇳 Shanghai — Bund Evening Tea Lounge": {"emoji": "🌃🍵✨", "vibe": "Warm jasmine tea overlooking glowing Pearl Tower reflections on the Huangpu River", "bg": "#fce8f0"},
+        "🇮🇳 Assam — Misty Brahmaputra Tea Garden": {"emoji": "🍃🌧️🫖", "vibe": "Emerald rolling tea hills, fresh monsoon mist & hot chai", "bg": "#e6f5ea"},
+        "🇨🇭 Switzerland — Snowy Alpine Cabin": {"emoji": "🏔️🔥📖", "vibe": "Crackling fireplace, hot cocoa & snow-capped mountain peaks", "bg": "#e8f3fa"},
+    }
+
+    place_name = st.selectbox("🗺️ Travel to a Peaceful Study Destination", list(WORLD_PLACES.keys()))
+    place = WORLD_PLACES[place_name]
+
+    st.markdown(
+        f'<div style="background:{place["bg"]}; border:2px solid {t["c3"]}; border-radius:26px; padding:28px; margin:12px 0 18px 0; text-align:center;">'
+        f'<div style="font-size:46px; margin-bottom:8px;">{place["emoji"]}</div>'
+        f'<h3 style="color:#2b2124 !important; margin:0 0 6px 0;">{place_name}</h3>'
+        f'<p style="color:#4a3b3f !important; font-style:italic; margin-bottom:14px;">{place["vibe"]}</p>'
+        f'<div style="display:inline-block; background:#ffffff; color:#2b2124 !important; padding:10px 22px; border-radius:999px; font-weight:700; border:1.5px solid {t["c3"]};">'
+        f'{st.session_state.companion_type} "{st.session_state.companion_name}" is studying quietly beside @{username} ✨'
+        f'</div></div>',
+        unsafe_allow_html=True,
+    )
+
+    p1, p2 = st.columns([1.4, 1])
+    with p1:
+        st.markdown("### 🎹 Peaceful Study Piano")
+        st.caption("Press play for calm ambient study music while you focus:")
+        st.audio("https://soundhelix.com")
+    with p2:
+        st.markdown("### ⏱️ Focus Block Tracker")
+        st.write(f"Completed today: **{done} / {total}** blocks")
+        if st.button("✅ Complete 1 Focus Block (+25 min)", use_container_width=True):
+            st.session_state.study_blocks_done += 1
+            st.session_state.total_blocks_ever += 1
+            st.balloons()
+            st.rerun()
+
+    st.stop()
+
+# =========================================================
+# PAGE 3: HOME — KAWAII STAR-PUPPY & PILL-TAPE DASHBOARD
+# =========================================================
+elif nav_page == "🏠 Home":
+    start_of_week = today - datetime.timedelta(days=today.weekday())
+    week_html = ""
+    for i in range(7):
+        d = start_of_week + datetime.timedelta(days=i)
+        day_name = d.strftime("%a")
+        day_num = d.day
+        is_today = (d == today)
+        circle_style = (
+            f"border: 2.5px solid {t['c4']}; background: {t['c1']}; font-weight: 800;"
+            if is_today else
+            "border: 1.5px solid rgba(120,120,120,0.25); background: rgba(255,255,255,0.75);"
+        )
+        week_html += (
+            f'<div style="text-align:center; flex:1;">'
+            f'<div style="font-size:12px; opacity:0.75; margin-bottom:8px;">{day_name}</div>'
+            f'<div style="width:40px; height:40px; line-height:37px; border-radius:50%; margin:0 auto; font-size:14px; color:#2b252c; {circle_style}">{day_num}</div>'
+            f'</div>'
+        )
+
+    st.markdown(f"""
+    <style>
+    @keyframes gentleDance {{
+        0%, 100% {{ transform: translateY(0px) rotate(-1.3deg); }}
+        50% {{ transform: translateY(-5px) rotate(1.3deg); }}
+    }}
+    .dancing-hello {{
+        display: inline-block;
+        animation: gentleDance 2.5s ease-in-out infinite;
+        font-family: 'Georgia', serif;
+        font-size: 38px;
+        font-weight: 800;
+        color: #3d2c2e !important;
+    }}
+    .star-hero-box {{
+        background-color: {t['c1']};
+        background-image:
+            linear-gradient(90deg, rgba(255,255,255,0.45) 50%, transparent 50%),
+            linear-gradient(rgba(255,255,255,0.45) 50%, transparent 50%);
+        background-size: 24px 24px;
+        border-radius: 28px;
+        padding: 30px 32px;
+        border: 2px solid {t['c2']};
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        min-height: 250px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }}
+    .kawaii-tape-pill {{
+        border-radius: 999px;
+        padding: 20px 28px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 2px dashed rgba(255,255,255,0.8);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+        min-height: 115px;
+    }}
+    .washi-card {{
+        position: relative;
+        border-radius: 20px;
+        padding: 24px 20px 20px 20px;
+        margin-top: 14px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+        border: 1.5px solid rgba(255,255,255,0.6);
+    }}
+    .washi-card * {{ color: #2f2428 !important; }}
+    .washi-tape {{
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-1.5deg);
+        width: 82px;
+        height: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        border-left: 2px dashed rgba(160,160,160,0.45);
+        border-right: 2px dashed rgba(160,160,160,0.45);
+    }}
+    .week-strip-card {{
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 22px;
+        padding: 20px 24px;
+        margin-top: 16px;
+        border: 1.5px solid {t['c2']};
+    }}
+    .week-strip-card * {{ color: #2f262c !important; }}
+    </style>
+    """, unsafe_allow_html=True)
+
+    col_hero, col_side = st.columns([2.15, 1.15])
+
+    with col_hero:
+        hero_inner_bg = t["c5"] if not t["dark"] else "#fff9e6"
+        st.markdown(
+            f'<div class="star-hero-box">'
+            f'<div style="flex:1.5; background:{hero_inner_bg}; border:3px solid {t["c3"]}; border-radius:36px; padding:26px 28px; box-shadow:0 4px 12px rgba(0,0,0,0.05);">'
+            f'<div style="font-size:13px; font-weight:600; color:#6e565b !important; margin-bottom:6px;">✦ {today.strftime("%A, %d %B")}</div>'
+            f'<div class="dancing-hello">Hello @{username}!!!</div>'
+            f'<div style="font-style:italic; font-size:15px; color:#4f3a3f !important; margin-top:10px;">"Small daily orbits create giant constellations of knowledge." ✨</div>'
+            f'</div>'
+            f'<div style="flex:0.6; text-align:center; font-size:74px; line-height:1.1;">🐶🌟</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    with col_side:
+        st.markdown(
+            f'<div class="kawaii-tape-pill" style="background:{t["c2"]};">'
+            f'<div><div style="font-size:32px; font-weight:800; color:#2f2428 !important; line-height:1;">{st.session_state.streak_days} Day(s)</div>'
+            f'<div style="font-size:14px; font-weight:600; color:#4a393f !important; margin-top:4px;">🔥 Day Streak</div></div>'
+            f'<div style="font-size:38px;">🐶✨</div></div>'
+            f'<div class="kawaii-tape-pill" style="background:{t["c3"]};">'
+            f'<div><div style="font-size:32px; font-weight:800; color:#2f2428 !important; line-height:1;">{done}/{total}</div>'
+            f'<div style="font-size:14px; font-weight:600; color:#4a393f !important; margin-top:4px;">⭐ Study Blocks Today</div></div>'
+            f'<div style="font-size:38px;">🎀🌟</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    m1, m2, m3 = st.columns(3)
+    with m1:
+        st.markdown(
+            f'<div class="washi-card" style="background:{t["c1"]};">'
+            f'<div class="washi-tape"></div>'
+            f'<div style="font-size:13px; font-weight:700; opacity:0.8;">On your horizon</div>'
+            f'<div style="font-size:32px; font-weight:800; margin:6px 0 2px 0;">{exams_count}</div>'
+            f'<div style="font-size:12px; opacity:0.75;">upcoming exams</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    with m2:
+        st.markdown(
+            f'<div class="washi-card" style="background:{t["c2"]};">'
+            f'<div class="washi-tape"></div>'
+            f'<div style="font-size:13px; font-weight:700; opacity:0.8;">Little wins</div>'
+            f'<div style="font-size:32px; font-weight:800; margin:6px 0 2px 0;">{pct}%</div>'
+            f'<div style="font-size:12px; opacity:0.75;">of today\'s study plan</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    with m3:
+        st.markdown(
+            f'<div class="washi-card" style="background:{t["c3"]};">'
+            f'<div class="washi-tape"></div>'
+            f'<div style="font-size:13px; font-weight:700; opacity:0.8;">Study journey</div>'
+            f'<div style="font-size:32px; font-weight:800; margin:6px 0 2px 0;">{st.session_state.total_blocks_ever} <span style="font-size:13px; font-weight:600; opacity:0.75;">+{done} today</span></div>'
+            f'<div style="font-size:12px; opacity:0.75;">study blocks so far</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        f'<div class="week-strip-card">'
+        f'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">'
+        f'<span style="font-family:\'Georgia\', serif; font-size:20px; font-weight:700;">This week</span>'
+        f'<span style="font-size:12px; opacity:0.65;">{done} of {total} study blocks completed today</span></div>'
+        f'<div style="display:flex; justify-content:space-between; align-items:center;">{week_html}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+    st.stop()
+
 
 # Build 7-day week strip (Mon - Sun)
 start_of_week = today - datetime.timedelta(days=today.weekday())
