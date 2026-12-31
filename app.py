@@ -16,7 +16,7 @@ st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
 cookies = CookieController()
 
 THEMES = {
-    "🍷 Velvet Burgundy (Dark)": {
+    "🍷 Velvet Burgundy": {
         "bg": "linear-gradient(180deg, #3b0a18 0%, #24050e 100%)",
         "card": "#21040d",
         "chat": "#380917",
@@ -25,43 +25,89 @@ THEMES = {
         "accent": "#f5d696",
         "logo_stroke": "#e2e8f0",
     },
-    "🧈 Butter Yellow (Pastel)": {
-        "bg": "linear-gradient(180deg, #fffdf0 0%, #fef5c8 100%)",
-        "card": "#fef3bd",
+    "🍦 Vanilla & Clover": {
+        "bg": "linear-gradient(180deg, #f9faef 0%, #f1f5dc 100%)",
+        "card": "#eff3d8",
         "chat": "#ffffff",
-        "border": "#f3d879",
-        "text": "#4a3b0c",
-        "accent": "#d99b00",
-        "logo_stroke": "#d99b00",
+        "border": "#d6dfb8",
+        "text": "#6b4f35",
+        "accent": "#8bb8be",
+        "logo_stroke": "#6b4f35",
     },
-    "🌸 Sakura Milk (Pastel)": {
-        "bg": "linear-gradient(180deg, #fff5f7 0%, #ffe3ec 100%)",
-        "card": "#ffe3ec",
+    "🎀 Baby Pink": {
+        "bg": "linear-gradient(180deg, #fdf6f8 0%, #f9e4ec 100%)",
+        "card": "#f7dce6",
         "chat": "#ffffff",
-        "border": "#f8bbd0",
-        "text": "#4a1c2f",
-        "accent": "#d63384",
-        "logo_stroke": "#d63384",
+        "border": "#ecc2d2",
+        "text": "#663a49",
+        "accent": "#f3bed1",
+        "logo_stroke": "#663a49",
     },
-    "🪻 Lavender Cloud (Pastel)": {
-        "bg": "linear-gradient(180deg, #f6f3ff 0%, #ebe4ff 100%)",
-        "card": "#ebe4ff",
+    "🍑 Soft Apricot": {
+        "bg": "linear-gradient(180deg, #fdf8f2 0%, #fceddc 100%)",
+        "card": "#fae2c8",
         "chat": "#ffffff",
-        "border": "#d0bfff",
-        "text": "#2e1f5e",
-        "accent": "#7950f2",
-        "logo_stroke": "#7950f2",
+        "border": "#f0cca8",
+        "text": "#78482a",
+        "accent": "#f5c293",
+        "logo_stroke": "#78482a",
     },
-    "🍵 Matcha Cream (Pastel)": {
-        "bg": "linear-gradient(180deg, #f4faf5 0%, #e1f3e4 100%)",
-        "card": "#e1f3e4",
+    "🌻 Buttercream Sun": {
+        "bg": "linear-gradient(180deg, #fdf9ef 0%, #fbf0cf 100%)",
+        "card": "#f9e9bd",
         "chat": "#ffffff",
-        "border": "#b7e4c7",
-        "text": "#1b4332",
-        "accent": "#2d6a4f",
-        "logo_stroke": "#2d6a4f",
+        "border": "#edd595",
+        "text": "#6d521e",
+        "accent": "#f3d98b",
+        "logo_stroke": "#6d521e",
+    },
+    "🪻 Pastel Lavender": {
+        "bg": "linear-gradient(180deg, #f8f6fc 0%, #ede6f9 100%)",
+        "card": "#e4daf6",
+        "chat": "#ffffff",
+        "border": "#d1c2ee",
+        "text": "#473c6b",
+        "accent": "#cbb7ee",
+        "logo_stroke": "#473c6b",
+    },
+    "🌿 Pastel Sage": {
+        "bg": "linear-gradient(180deg, #f4f9f5 0%, #e3f0e5 100%)",
+        "card": "#d9eadc",
+        "chat": "#ffffff",
+        "border": "#bdd9c2",
+        "text": "#355442",
+        "accent": "#b5d8bc",
+        "logo_stroke": "#355442",
+    },
+    "☁️ Baby Blue": {
+        "bg": "linear-gradient(180deg, #f3f8fc 0%, #e2eff9 100%)",
+        "card": "#d7e8f6",
+        "chat": "#ffffff",
+        "border": "#bad6ed",
+        "text": "#2e4866",
+        "accent": "#b2d3ed",
+        "logo_stroke": "#2e4866",
+    },
+    "📜 Soft Paper": {
+        "bg": "linear-gradient(180deg, #f8f7f5 0%, #efede8 100%)",
+        "card": "#e6e3dc",
+        "chat": "#ffffff",
+        "border": "#d4d0c7",
+        "text": "#262523",
+        "accent": "#c8c3b8",
+        "logo_stroke": "#262523",
+    },
+    "🖤 Soft Noir": {
+        "bg": "linear-gradient(180deg, #1b1c20 0%, #121316 100%)",
+        "card": "#23252a",
+        "chat": "#2b2d33",
+        "border": "#3b3e45",
+        "text": "#ebecf0",
+        "accent": "#d0d3dc",
+        "logo_stroke": "#ebecf0",
     },
 }
+
 
 selected_theme = st.sidebar.selectbox("🎨 Studio Theme Palette", list(THEMES.keys()))
 t = THEMES[selected_theme]
@@ -72,9 +118,12 @@ st.markdown(f"""
     section[data-testid="stSidebar"] {{ background-color: {t['card']}; border-right: 1px solid {t['border']}; }}
     .stChatMessage {{ background-color: {t['chat']}; border: 1px solid {t['border']}; border-radius: 14px; padding: 12px; }}
     .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage strong, .stChatMessage code, .stChatMessage h1, .stChatMessage h2, h1, h2, h3, label, p, span {{ color: {t['text']} !important; }}
-    div[role="alert"], div[role="alert"] p, div[role="alert"] span, div[role="alert"] strong, div[role="alert"] * {{
+        [data-testid="stNotification"], [data-testid="stNotification"] *,
+    [data-testid="stAlert"], [data-testid="stAlert"] *,
+    div[role="alert"], div[role="alert"] * {{
         color: #111111 !important;
     }}
+
     input, textarea, select, [data-baseweb="select"] * {{
         color: #000000 !important;
     }}
@@ -180,6 +229,37 @@ if st.session_state.last_study_date != today_str:
     st.session_state.last_study_date = today_str
 
 FREE_LIMIT = 3
+FEATURE_LIMITS = {
+    "photo": 10,
+    "flashcards": 5,
+    "cute_notes": 5,
+    "quiz": 5,
+}
+
+today_str = str(date.today())
+if st.session_state.get("usage_date") != today_str:
+    st.session_state.usage_date = today_str
+    st.session_state.feature_usage = {"photo": 0, "flashcards": 0, "cute_notes": 0, "quiz": 0}
+if "feature_usage" not in st.session_state:
+    st.session_state.feature_usage = {"photo": 0, "flashcards": 0, "cute_notes": 0, "quiz": 0}
+
+def can_use_feature(feature_key, label, is_vip):
+    if is_vip:
+        return True
+    used = st.session_state.feature_usage.get(feature_key, 0)
+    limit = FEATURE_LIMITS[feature_key]
+    if used >= limit:
+        st.warning(f"✨ You've used all **{limit}/{limit}** free **{label}** runs today! Unlock **AETHER VIP Pass** for unlimited access, or come back tomorrow.")
+        return False
+    return True
+
+def record_feature_use(feature_key):
+    st.session_state.feature_usage[feature_key] = st.session_state.feature_usage.get(feature_key, 0) + 1
+
+if st.session_state.last_study_date != today_str:
+    st.session_state.streak_days += 1
+    st.session_state.last_study_date = today_str
+
 UPI_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfAnOPXSSc6eYRKSBICKprgJAJCNSUaR9uhVMrUDNB9A5lgMg/viewform?usp=header"
 
 with st.sidebar:
@@ -201,10 +281,18 @@ with st.sidebar:
     if st.session_state.is_vip:
         st.success("👑 VIP Unlimited Pro Active!")
     else:
-        remaining = max(0, FREE_LIMIT - st.session_state.free_uses)
-        st.info(f"Free Trials Left: {remaining} / {FREE_LIMIT}")
-        vip_input = st.text_input("Have a VIP Code? Enter here:", type="password")
-        if st.button("🔓 Unlock Unlimited VIP"):
+        u = st.session_state.feature_usage
+        st.info(
+            f"**Today's Free Credits:**\n\n"
+            f"• 💬 Chat & 📅 Planner: **Unlimited**\n"
+            f"• 📸 Photo Solver: **{10 - u['photo']}/10**\n"
+            f"• 🗂️ Flashcards: **{5 - u['flashcards']}/5**\n"
+            f"• 🎀 Cute Notes: **{5 - u['cute_notes']}/5**\n"
+            f"• ⚔️ Quiz Battle: **{5 - u['quiz']}/5**"
+        )
+
+    vip_input = st.text_input("Have a VIP Code? Enter here:", type="password")
+    if st.button("🔓 Unlock Unlimited VIP"):
             if vip_input.strip() in valid_codes:
                 st.session_state.is_vip = True
                 cookies.set("aether_is_vip", "true", max_age=60 * 60 * 24 * 365)
@@ -212,20 +300,45 @@ with st.sidebar:
             else:
                 st.error("Invalid VIP code. Check your pass and try again!")
 
-        st.markdown(f"👉 **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**")
+    st.markdown(f"👉 **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**")
 
     st.divider()
+    import datetime
+
+# --- CELESTIAL HOME DASHBOARD ---
+username = st.session_state.get("user_name", "scholar")
+today = datetime.date.today()
+
+st.markdown(f"""
+<div style="background:{t['card']}; border:1px solid {t['border']}; border-radius:22px; padding:28px; margin-bottom:18px;">
+    <p style="font-size:14px; opacity:0.8; margin-bottom:4px;">✦ {today.strftime('%A, %d %B %Y')}</p>
+    <h1 style="font-family:'Georgia', serif; font-size:38px; margin:0 0 8px 0;">Hello @{username}.</h1>
+    <p style="font-style:italic; opacity:0.85; margin-bottom:18px;">"Small daily orbits create giant constellations of knowledge."</p>
+</div>
+""", unsafe_allow_html=True)
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    st.metric("🔥 Orbit Streak", f"{st.session_state.streak_days} Day(s)")
+with c2:
+    done = st.session_state.get("blocks_done", 0)
+    total = st.session_state.get("blocks_total", 4)
+    st.metric("⏳ Study Blocks Today", f"{done} / {total}")
+with c3:
+    exams = len(st.session_state.get("upcoming_exams", []))
+    st.metric("🎯 On Your Horizon", f"{exams} Upcoming Exams")
+
     ALL_MODES = [
-        "1. 💬 Ask AETHER + Voice Tutor (Smart Memory)",
-        "4. ⚔️ Interactive Quiz Battle",
-        "5. 🗂️ Notes → Flip Flashcards",
-        "6. 📅 Day-by-Day Study Planner",
-        "3. 📸 [VIP] Photo Question Solver",
-        "8a. 🎀 [VIP] Cute Aesthetic Notes Maker",
-        "8b. 🎨 [VIP] AI Image Studio (Diagrams & Posters)",
-        "9. 🎵 [VIP] Study Notes → Genre Song Studio",
-        "10. 🎬 [VIP] Notes → Character Story Video",
-        "🎓 [VIP] All-Exam Master (Boards, JEE, NEET, CUET, UPSC)",
+    "1. 💬 Ask AETHER + Voice Tutor (Smart Memory)",
+    "4. ⚔️ Interactive Quiz Battle",
+    "5. 🗂️ Notes → Flip Flashcards",
+    "6. 📅 Day-by-Day Study Planner",
+    "3. 📸 Photo Question Solver",
+    "8a. 🎀 Cute Aesthetic Notes Maker",
+    "8b. 🎨 AI Image Studio (Diagrams & Posters)",
+    "9. 🎵 Study Notes → Genre Song Studio",
+    "10. 🎬 Notes → Character Story Video",
+    "🎓 All-Exam Master (Boards, JEE, NEET, CUET, UPSC)",
     ]
     mode = st.selectbox("Choose Feature / Mode (All 10 Tools)", ALL_MODES)
 
@@ -234,15 +347,14 @@ with st.sidebar:
     st.divider()
     st.subheader("📸 Upload Question / Notes Photo")
     uploaded_image = None
-    if st.session_state.is_vip:
-        uploaded_image = st.file_uploader(
-            "Upload photo of question or handwritten notes", type=["png", "jpg", "jpeg"]
-        )
-        if uploaded_image:
-            img = Image.open(uploaded_image)
-            st.image(img, caption="Uploaded Photo", use_container_width=True)
-    else:
-        st.warning("🔒 Photo uploads require VIP Pass!")
+if can_use_feature("photo", "Photo Question Solver", st.session_state.is_vip):
+    uploaded_image = st.file_uploader(
+        "Upload photo of question or handwritten notes", type=["png", "jpg", "jpeg"]
+    )
+    if uploaded_image:
+        img = Image.open(uploaded_image)
+        st.image(img, caption="Uploaded Photo", use_container_width=True)
+
 
     st.divider()
     if st.button("🗑️ Clear Chat & Reset Tools"):
@@ -288,8 +400,9 @@ if "Quiz Battle" in mode:
     if st.button("⚡ Start 5-Question Quiz Battle"):
         if not api_key:
             st.warning("Please configure your Google Gemini API Key first!")
-        elif not st.session_state.is_vip and st.session_state.free_uses >= FREE_LIMIT:
-            st.warning(f"🔒 Free limit reached! [Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})")
+        elif not can_use_feature("quiz", "Interactive Quiz Battle", st.session_state.is_vip):
+            pass
+
         elif not q_chapter.strip():
             st.warning("Please enter a Chapter or Topic first!")
         else:
@@ -303,14 +416,14 @@ if "Quiz Battle" in mode:
                         f"Do not wrap in markdown backticks."
                     )
                     res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite", contents=quiz_prompt
+                        model="gemini-2.5-flash-lite", contents=quiz_prompt
                     )
                     fence = chr(96) * 3
                     raw_json = res.text.strip().removeprefix(fence + "json").removeprefix(fence).removesuffix(fence).strip()
                     st.session_state.quiz_data = json.loads(raw_json)
                     st.session_state.last_topic = f"{q_subject}: {q_chapter}"
                     if not st.session_state.is_vip:
-                        record_free_use()
+                        record_feature_use("quiz")
                 except Exception as e:
                     st.error(f"Could not generate quiz: {e}")
 
@@ -350,8 +463,8 @@ if "Flip Flashcards" in mode:
     if st.button("✨ Generate Flip Flashcards"):
         if not api_key:
             st.warning("Please configure your Google Gemini API Key first!")
-        elif not st.session_state.is_vip and st.session_state.free_uses >= FREE_LIMIT:
-            st.warning(f"🔒 Free limit reached! [Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})")
+        elif not can_use_feature("flashcards", "Flip Flashcards", st.session_state.is_vip):
+            pass
         elif not notes_input.strip() and not uploaded_image:
             st.warning("Paste some notes or upload a notes photo first!")
         else:
@@ -364,17 +477,17 @@ if "Flip Flashcards" in mode:
                         "Do not wrap in markdown backticks."
                     )
                     contents = []
-                    if uploaded_image and st.session_state.is_vip:
+                    if uploaded_image:
                         contents.append(Image.open(uploaded_image))
                     contents.append(f"{fc_prompt}\n\nNotes:\n{notes_input}")
                     res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite", contents=contents
+                        model="gemini-2.5-flash-lite", contents=contents
                     )
                     fence = chr(96) * 3
                     raw_fc = res.text.strip().removeprefix(fence + "json").removeprefix(fence).removesuffix(fence).strip()
                     st.session_state.flashcards = json.loads(raw_fc)
                     if not st.session_state.is_vip:
-                        record_free_use()
+                        record_feature_use("flashcards")
                 except Exception as e:
                     st.error(f"Could not create flashcards: {e}")
 
@@ -417,7 +530,7 @@ if "Genre Song Studio" in mode and st.session_state.is_vip:
                         f"Study Notes:\n{song_notes}"
                     )
                     res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
+                        model="gemini-2.5-flash-lite",
                         contents=lyric_prompt,
                         config=types.GenerateContentConfig(
                             thinking_config=types.ThinkingConfig(thinking_budget=0)
@@ -590,12 +703,10 @@ if submission:
 
     if not api_key:
         st.warning("Please configure your Google Gemini API Key first!")
-    elif "[VIP]" in mode and not st.session_state.is_vip:
-        st.warning(f"👑 Unlock VIP Pass in the sidebar (`AETHERVIP2026`) to use **{mode}**!")
-    elif not st.session_state.is_vip and st.session_state.free_uses >= FREE_LIMIT:
-        st.warning(
-            f"🔒 You've used all **3 free trials**! Enter a **VIP Access Code** in the left sidebar or **[Get Unlimited VIP Pass (₹199)]({UPI_FORM_URL})**."
-        )
+    elif uploaded_image and not can_use_feature("photo", "Photo Question Solver", st.session_state.is_vip):
+        pass
+    elif "Cute Aesthetic Notes" in mode and not can_use_feature("cute_notes", "Cute Aesthetic Notes", st.session_state.is_vip):
+        pass
     elif text_prompt or audio_file:
         with st.spinner("AETHER is crafting a detailed answer..."):
             try:
@@ -604,7 +715,7 @@ if submission:
                 if audio_file and not text_prompt:
                     audio_bytes = audio_file.getvalue()
                     transcribe_res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
+                        model="gemini-2.5-flash-lite",
                         contents=[
                             types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
                             "Transcribe the exact words spoken in this audio. Output ONLY the spoken text, nothing else.",
@@ -699,7 +810,7 @@ if submission:
                         contents.append(full_prompt)
 
                         stream = client.models.generate_content_stream(
-                            model="gemini-3.5-flash-lite",
+                            model="gemini-2.5-flash-lite",
                             contents=contents,
                             config=types.GenerateContentConfig(
                                 max_output_tokens=4096,
@@ -727,9 +838,15 @@ if submission:
                             {"role": "assistant", "content": reply, "audio": speech_bytes}
                         )
 
-                    if not st.session_state.is_vip:
-                        record_free_use()
-                        st.rerun()
+                if not st.session_state.is_vip:
+                    if uploaded_image:
+                        record_feature_use("photo")
+                    if "Cute Aesthetic Notes" in mode:
+                        record_feature_use("cute_notes")
+                    st.rerun()
 
             except Exception as e:
                 st.error(f"Error: {e}")
+
+
+
