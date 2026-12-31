@@ -479,40 +479,44 @@ if "Character Story Video" in mode and st.session_state.is_vip:
                         video_frames = []
                         fps = 12
                         for sc in scenes_data:
-                            img_res = client.models.generate_images(
-                                model="imagen-3.0-generate-002",
-                                prompt=f"Cute, colorful storybook character illustration, warm lighting, high detail: {sc['image_prompt']}",
-                                config=types.GenerateImagesConfig(number_of_images=1),
-                            )
-                            pil_img = Image.open(
-                                io.BytesIO(img_res.generated_images[0].image.image_bytes)
-                            ).convert("RGB").resize((720, 720))
+                            img_res = client.models.generate_content(
+                            model="gemini-3.1-flash-image",
+                            contents=f"Cute, colorful storybook character illustration, warm lighting, high detail: {sc['image_prompt']}",
+                        )
+                        img_bytes = next(
+                            p.inline_data.data
+                            for p in img_res.candidates[0].content.parts
+                            if p.inline_data
+                        )
+                        pil_img = Image.open(io.BytesIO(img_bytes)).convert("RGB").resize(720, 720)
+                        pil_img = Image.open(io.BytesIO(img_bytes)).convert("RGB").resize((720, 720))
 
-                            canvas = Image.new("RGB", (720, 960), (43, 7, 18))
-                            canvas.paste(pil_img, (0, 0))
-                            draw = ImageDraw.Draw(canvas)
-                            draw.rectangle(tuple((0, 720, 720, 960)), fill=(33, 5, 13))
-                            draw.line([(0, 720), (720, 720)], fill=(245, 214, 150), width=4)
+                        canvas = Image.new("RGB", (720, 960), (43, 7, 18))
+                        canvas.paste(pil_img, (0, 0))
+                        draw = ImageDraw.Draw(canvas)
+                        draw.rectangle(tuple((0, 720, 720, 960)), fill=(33, 5, 13))
+                        draw.line([(0, 720), (720, 720)], fill=(245, 214, 150), width=4)
 
-                            words = sc["caption"].split()
-                            lines = list()
-                            curr = ""
-                            for w in words:
-                                if len(curr + " " + w) <= 44:
-                                    curr = (curr + " " + w).strip()
-                                else:
-                                    lines.append(curr)
-                                    curr = w
-                            if curr:
+                        words = sc["caption"].split()
+                        lines = list()
+                        curr = ""
+                        for w in words:
+                            if len(curr + " " + w) <= 44:
+                                curr = (curr + " " + w).strip()
+                            else:
                                 lines.append(curr)
+                                curr = w
+                        if curr:
+                            lines.append(curr)
 
-                            font_sub = ImageFont.load_default()
-                            for l_i, line_txt in enumerate(lines[:5]):
-                                draw.text((32, 745 + l_i * 34), line_txt, fill=(255, 255, 255), font=font_sub)
+                        font_sub = ImageFont.load_default()
+                        for l_i, line_txt in enumerate(lines[:5]):
+                            draw.text((32, 745 + l_i * 34), line_txt, fill=(255, 255, 255), font=font_sub)
 
-                            arr = np.array(canvas)
-                            for _ in range(int(scene_dur * fps)):
-                                video_frames.append(arr)
+                        arr = np.array(canvas)
+                        for _ in range(int(scene_dur * fps)):
+                            video_frames.append(arr)
+
 
                         out_mp4 = f"{tmpdir}/AETHER_Story_Video.mp4"
                         clip = ImageSequenceClip(video_frames, fps=fps).with_audio(voice_clip)
