@@ -15,70 +15,33 @@ st.set_page_config(page_title="AETHER AI", page_icon="✦", layout="centered")
 
 cookies = CookieController()
 
-st.markdown(
-    """
-    <style>
-    .stApp {
-        background: linear-gradient(180deg, #3b0a18 0%, #24050e 100%);
-        color: #fdf6f8;
-    }
-    section[data-testid="stSidebar"] {
-        background-color: #21040d;
-        border-right: 1px solid #5e1429;
-    }
-    .stChatMessage {
-        background-color: #380917;
-        border: 1px solid #69172e;
-        border-radius: 14px;
-        padding: 12px;
-    }
-    .stChatMessage p,
-    .stChatMessage li,
-    .stChatMessage span,
-    .stChatMessage strong,
-    .stChatMessage code,
-    .stChatMessage h1,
-    .stChatMessage h2,
-    .stChatMessage h3 {
-        color: #ffffff !important;
-    }
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] p,
-    [data-testid="stWidgetLabel"] *,
-    .stTextArea label,
-    .stTextInput label,
-    .stSelectbox label {
-        color: #ffffff !important;
-    }
-    [data-testid="stAlert"] *,
-    div[role="alert"] *,
-    section[data-testid="stSidebar"] [data-testid="stAlert"] *,
-    section[data-testid="stSidebar"] div[role="alert"] *,
-    div[role="alert"] p,
-    div[role="alert"] strong,
-    button *,
-    [data-testid="stFileUploader"] *,
-    input,
-    textarea,
-    select,
-    [data-baseweb="select"] * {
-        color: #000000 !important;
-    }
-    div[data-testid="stExpander"] {
-        background-color: #450c1d;
-        border: 1px solid #7d1d38;
+THEMES = {
+    "🍷 Velvet Burgundy (Dark)": {"bg": "linear-gradient(180deg, #3b0a18 0%, #24050e 100%)", "card": "#21040d", "chat": "#380917", "border": "#69172e", "text": "#fdf6f8", "accent": "#f5d696"},
+    "🌌 Midnight Obsidian (Dark)": {"bg": "linear-gradient(180deg, #0d1117 0%, #161b22 100%)", "card": "#161b22", "chat": "#1f242c", "border": "#30363d", "text": "#e6edf3", "accent": "#79c0ff"},
+    "🌸 Sakura Milk (Pastel)": {"bg": "linear-gradient(180deg, #fff5f7 0%, #ffe3ec 100%)", "card": "#ffe3ec", "chat": "#ffffff", "border": "#f8bbd0", "text": "#4a1c2f", "accent": "#d63384"},
+    "🪻 Lavender Cloud (Pastel)": {"bg": "linear-gradient(180deg, #f6f3ff 0%, #ebe4ff 100%)", "card": "#ebe4ff", "chat": "#ffffff", "border": "#d0bfff", "text": "#2e1f5e", "accent": "#7950f2"},
+    "🍵 Matcha Cream (Pastel)": {"bg": "linear-gradient(180deg, #f4faf5 0%, #e1f3e4 100%)", "card": "#e1f3e4", "chat": "#ffffff", "border": "#b7e4c7", "text": "#1b4332", "accent": "#2d6a4f"},
+}
+
+selected_theme = st.sidebar.selectbox("🎨 Studio Theme Palette", list(THEMES.keys()))
+t = THEMES[selected_theme]
+
+st.markdown(f"""
+<style>
+    .stApp {{ background: {t['bg']}; color: {t['text']}; }}
+    section[data-testid="stSidebar"] {{ background-color: {t['card']}; border-right: 1px solid {t['border']}; }}
+    .stChatMessage {{ background-color: {t['chat']}; border: 1px solid {t['border']}; border-radius: 14px; padding: 12px; }}
+    .stChatMessage p, .stChatMessage li, .stChatMessage span, .stChatMessage strong, .stChatMessage code, .stChatMessage h1, .stChatMessage h2, h1, h2, h3, label, p, span {{ color: {t['text']} !important; }}
+    input, textarea, select, [data-baseweb="select"] * {{ color: #000000 !important; }}
+    .stButton > button {{
+        background-color: {t['accent']} !important;
+        color: {t['card']} !important;
         border-radius: 12px;
-    }
-    div[data-testid="stExpander"] * {
-        color: #ffffff !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+        font-weight: bold;
+    }}
+</style>
+""", unsafe_allow_html=True)
+
 
 st.image("aether_logo.png.jpg", use_container_width=True)  
 # --- STUDENT WELCOME & LOGIN GATE ---
@@ -453,12 +416,13 @@ if "Character Story Video" in mode and st.session_state.is_vip:
                         f"Study Notes:\n{story_notes}"
                     )
                     story_res = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
+                        model="gemini-2.5-flash-lite",
                         contents=story_prompt,
                         config=types.GenerateContentConfig(
                             thinking_config=types.ThinkingConfig(thinking_budget=0)
                         ),
                     )
+
                     fence = chr(96) * 3
                     raw_story = (
                         story_res.text.strip()
