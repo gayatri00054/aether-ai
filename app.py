@@ -64,6 +64,27 @@ st.markdown(f"""
 
 </style>
 """, unsafe_allow_html=True)
+FONT_STYLES = {
+    "✨ Classic Editorial (Playfair)": {"family": "'Playfair Display', Georgia, serif", "url": "Playfair+Display:ital,wght@0,600;0,800;1,600"},
+    "✒️ Romantic Calligraphy (Dancing Script)": {"family": "'Dancing Script', cursive", "url": "Dancing+Script:wght@600;700"},
+    "🫧 Cute Bubble (Fredoka)": {"family": "'Fredoka', sans-serif", "url": "Fredoka:wght@500;600;700"},
+    "🧱 Bold Modern Block (Space Grotesk)": {"family": "'Space Grotesk', sans-serif", "url": "Space+Grotesk:wght@500;700"},
+    "🧸 Cozy Rounded (Quicksand)": {"family": "'Quicksand', sans-serif", "url": "Quicksand:wght@600;700"},
+    "⌨️ Vintage Typewriter (Courier Prime)": {"family": "'Courier Prime', monospace", "url": "Courier+Prime:wght@400;700"},
+}
+
+if "selected_font" not in st.session_state:
+    st.session_state.selected_font = "✨ Classic Editorial (Playfair)"
+
+f_cfg = FONT_STYLES[st.session_state.selected_font]
+st.markdown(f"""
+<link href="https://fonts.googleapis.com/css2?family={f_cfg['url']}&display=swap" rel="stylesheet">
+<style>
+    html, body, [class*="css"], .stApp, h1, h2, h3, p, span, div, button, label {{
+        font-family: {f_cfg['family']} !important;
+    }}
+</style>
+""", unsafe_allow_html=True)
 
 st.markdown(f"""
 <div style="display:flex; align-items:center; justify-content:center; gap:18px; padding:22px 16px; margin-bottom:12px; border-radius:18px; background:{t['card']}; border:1px solid {t['border']};">
@@ -320,6 +341,23 @@ if nav_page == "⚙️ Settings":
     if st.button("Save Handle"):
         st.session_state.user_name = new_name.strip() or "scholar"
         st.success(f"Updated handle to @{st.session_state.user_name}!")
+    st.divider()
+    st.markdown("### ✒️ Typography & Font Style")
+    st.write("Select a font aesthetic to update the entire Aether AI workspace!")
+
+    font_options = list(FONT_STYLES.keys())
+    current_index = font_options.index(st.session_state.selected_font)
+
+    chosen_font = st.selectbox(
+        "Choose your font:",
+        options=font_options,
+        index=current_index
+    )
+
+    if chosen_font != st.session_state.selected_font:
+        st.session_state.selected_font = chosen_font
+        st.rerun()
+
 
     st.divider()
     st.markdown("### 🎨 Aesthetic Colour Palettes")
